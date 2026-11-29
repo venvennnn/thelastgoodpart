@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mission control — factory floor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#16181D}a:hover{color:#E8590C}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #16181D; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+
+  <header style="border-bottom: 1px solid #E3E5E0; background: #FFFFFF">
+    <div style="max-width: 1400px; margin: 0 auto; padding: 0 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; min-height: 58px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="width: 28px; height: 28px; border-radius: 6px; background: #E8590C; display: flex; align-items: center; justify-content: center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        </div>
+        <span style="font-weight: 600; font-size: 16px">The Last Good Part</span>
+      </div>
+      <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; font-size: 14px">
+        <a href="Floor.dc.html" style="color: #16181D; text-decoration: none; padding: 10px 12px; border-radius: 6px; background: #F1F2EE; font-weight: 600">Floor</a>
+        <a href="Lineage.dc.html" style="color: #5B616B; text-decoration: none; padding: 10px 12px">Lineage</a>
+        <a href="Records.dc.html" style="color: #5B616B; text-decoration: none; padding: 10px 12px">Records</a>
+        <a href="Closure.dc.html" style="color: #5B616B; text-decoration: none; padding: 10px 12px">Closure</a>
+      </nav>
+      <span style="margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 4px 8px; border: 1px solid #F6D3BD; border-radius: 4px; color: #B4470A; background: #FFF4EC">SIMULATED PLANT · DEMO SCENARIO</span>
+    </div>
+  </header>
+
+  <main style="max-width: 1400px; margin: 0 auto; padding: 22px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+
+    <section style="display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch">
+      <div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #5B616B">
+          <span style="display: flex; align-items: center; gap: 6px; color: #B42318"><span style="width: 8px; height: 8px; border-radius: 50%; background: #D92D20"></span>LIVE INCIDENT</span>
+          <span>INC-0417</span><span>·</span><span>14:05 · Line 1 CMM</span>
+        </div>
+        <h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">OS-22 bore oversize. <span style="color: #7A818B">Which pallets carry it?</span></h1>
+      </div>
+      <div style="flex: 1 1 520px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <div style="background: #F7F8F6; border: 1px solid #E3E5E0; border-radius: 10px; padding: 12px 14px; grid-column: span 2">
+          <div style="font-size: 12px; color: #5B616B">Truck to OEM-A · 16:30</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 34px; font-weight: 600; color: #E8590C; letter-spacing: -0.02em">01:32:10</div>
+        </div>
+        <div style="background: #F7F8F6; border: 1px solid #E3E5E0; border-radius: 10px; padding: 12px 14px">
+          <div style="font-size: 12px; color: #5B616B">Held / undecided</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; margin-top: 6px; color: #8A5A00">{{ nHeld }}</div>
+        </div>
+        <div style="background: #F7F8F6; border: 1px solid #E3E5E0; border-radius: 10px; padding: 12px 14px">
+          <div style="font-size: 12px; color: #5B616B">Clear to ship</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; margin-top: 6px; color: #1D5FA0">{{ nClear }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch">
+
+      <div style="flex: 999 1 760px; min-width: 0; position: relative; background: #FFFFFF; border: 1px solid #E3E5E0; border-radius: 14px; padding: 14px 14px 8px; overflow: hidden">
+        <div style="position: absolute; left: 18px; top: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #5B616B; z-index: 1">
+          <span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #D92D20"></span>Exposed · hold</span>
+          <span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #D98E04"></span>Undecided</span>
+          <span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #1D6FD1"></span>Clear to ship</span>
+          <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; border-top: 2px dashed #D98E04"></span>Missing record</span>
+        </div>
+        <svg viewBox="0 0 860 480" width="100%" role="img" aria-label="Isometric factory floor: exposure flows from steel lot SL-2291 through Line 1 tool T-14 to the pallets for OEM-A" style="display: block; max-height: 620px"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter><filter id="glow2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"></feGaussianBlur></filter></defs><polygon points="285.0,40.0 735.3,300.0 465.1,456.0 14.8,196.0" fill="#F4F5F2" stroke="#D3D7DC" stroke-width="1.5"></polygon><line x1="307.5" y1="53.0" x2="37.3" y2="209.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="330.0" y1="66.0" x2="59.8" y2="222.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="352.5" y1="79.0" x2="82.4" y2="235.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="375.1" y1="92.0" x2="104.9" y2="248.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="397.6" y1="105.0" x2="127.4" y2="261.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="420.1" y1="118.0" x2="149.9" y2="274.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="442.6" y1="131.0" x2="172.4" y2="287.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="465.1" y1="144.0" x2="194.9" y2="300.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="487.6" y1="157.0" x2="217.5" y2="313.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="510.2" y1="170.0" x2="240.0" y2="326.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="532.7" y1="183.0" x2="262.5" y2="339.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="555.2" y1="196.0" x2="285.0" y2="352.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="577.7" y1="209.0" x2="307.5" y2="365.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="600.2" y1="222.0" x2="330.0" y2="378.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="622.7" y1="235.0" x2="352.5" y2="391.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="645.3" y1="248.0" x2="375.1" y2="404.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="667.8" y1="261.0" x2="397.6" y2="417.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="690.3" y1="274.0" x2="420.1" y2="430.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="712.8" y1="287.0" x2="442.6" y2="443.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="262.5" y1="53.0" x2="712.8" y2="313.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="240.0" y1="66.0" x2="690.3" y2="326.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="217.5" y1="79.0" x2="667.8" y2="339.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="194.9" y1="92.0" x2="645.3" y2="352.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="172.4" y1="105.0" x2="622.7" y2="365.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="149.9" y1="118.0" x2="600.2" y2="378.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="127.4" y1="131.0" x2="577.7" y2="391.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="104.9" y1="144.0" x2="555.2" y2="404.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="82.4" y1="157.0" x2="532.7" y2="417.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="59.8" y1="170.0" x2="510.2" y2="430.0" stroke="#E3E6E1" stroke-width="1"></line><line x1="37.3" y1="183.0" x2="487.6" y2="443.0" stroke="#E3E6E1" stroke-width="1"></line><text x="176.9" y="296.4" fill="#7A818B" font-size="10" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">REWORK STATION</text><ellipse cx="667.8" cy="300.0" rx="62" ry="31.0" fill="#D92D20" opacity="0.16" filter="url(#glow2)"></ellipse><ellipse cx="609.2" cy="318.2" rx="44" ry="22.0" fill="{{ cB }}" opacity="0.16" filter="url(#glow2)"></ellipse><ellipse cx="549.6" cy="335.8" rx="30" ry="15.0" fill="{{ cC }}" opacity="0.16" filter="url(#glow2)"></ellipse><ellipse cx="555.2" cy="267.5" rx="30" ry="15.0" fill="#D92D20" opacity="0.16" filter="url(#glow2)"></ellipse><path d="M290.6 101.5 L324.4 134.0 L504.5 238.0 L600.2 260.7 L628.4 277.0" fill="none" stroke="#D92D20" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.18" filter="url(#glow)"></path><path d="M290.6 101.5 L324.4 134.0 L504.5 238.0 L600.2 260.7 L628.4 277.0" fill="none" stroke="#D92D20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></path><path d="M290.6 101.5 L211.8 173.0 L414.5 290.0 L555.2 286.7 L583.3 303.0" fill="none" stroke="{{ cB }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></path><path d="M462.9 236.0 L279.4 277.0 L279.4 303.0 L510.2 312.7 L538.3 329.0" fill="none" stroke="{{ cC }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" stroke-dasharray="6 5"></path><path d="M223.1 140.5 L192.7 184.0 L395.3 301.0 L465.1 338.7 L493.3 355.0" fill="none" stroke="#C3C8CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></path><path d="M485.4 249.0 L408.8 358.2 L448.2 381.0" fill="none" stroke="#1D6FD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" stroke-dasharray="6 5"></path><polygon points="656.5,153.1 735.3,198.6 735.3,242.8 656.5,197.3" fill="#F6D3BD" stroke="#E8590C" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="769.1,179.1 735.3,198.6 735.3,242.8 769.1,223.3" fill="#FBE3D3" stroke="#E8590C" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="690.3,133.6 769.1,179.1 735.3,198.6 656.5,153.1" fill="#FFFFFF" stroke="#E8590C" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="739.8,212.9 764.6,227.2 764.6,258.4 739.8,244.1" fill="#F6D3BD" stroke="#E8590C" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="793.9,210.3 764.6,227.2 764.6,258.4 793.9,241.5" fill="#FBE3D3" stroke="#E8590C" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="769.1,196.0 793.9,210.3 764.6,227.2 739.8,212.9" fill="#FFF4EC" stroke="#E8590C" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="240.0,68.6 273.7,88.1 273.7,111.5 240.0,92.0" fill="#F2B3AC" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="307.5,68.6 273.7,88.1 273.7,111.5 307.5,92.0" fill="#F7C9C3" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="273.7,49.1 307.5,68.6 273.7,88.1 240.0,68.6" fill="#FDE3E0" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="307.5,110.2 352.5,136.2 352.5,170.0 307.5,144.0" fill="#D5DAE1" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="386.3,116.7 352.5,136.2 352.5,170.0 386.3,150.5" fill="#E6E9EE" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="341.3,90.7 386.3,116.7 352.5,136.2 307.5,110.2" fill="#FFFFFF" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="172.4,107.6 206.2,127.1 206.2,150.5 172.4,131.0" fill="#D5DAE1" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="240.0,107.6 206.2,127.1 206.2,150.5 240.0,131.0" fill="#E6E9EE" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="206.2,88.1 240.0,107.6 206.2,127.1 172.4,107.6" fill="#FFFFFF" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="375.1,149.2 420.1,175.2 420.1,209.0 375.1,183.0" fill="#D5DAE1" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="453.9,155.7 420.1,175.2 420.1,209.0 453.9,189.5" fill="#E6E9EE" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="408.8,129.7 453.9,155.7 420.1,175.2 375.1,149.2" fill="#FFFFFF" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="217.5,162.2 262.5,188.2 262.5,222.0 217.5,196.0" fill="#D5DAE1" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="296.3,168.7 262.5,188.2 262.5,222.0 296.3,202.5" fill="#E6E9EE" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="251.2,142.7 296.3,168.7 262.5,188.2 217.5,162.2" fill="#FFFFFF" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="442.6,188.2 487.6,214.2 487.6,248.0 442.6,222.0" fill="#D5DAE1" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="521.4,194.7 487.6,214.2 487.6,248.0 521.4,228.5" fill="#E6E9EE" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="476.4,168.7 521.4,194.7 487.6,214.2 442.6,188.2" fill="#FDE3E0" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="285.0,201.2 330.0,227.2 330.0,261.0 285.0,235.0" fill="#D5DAE1" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="363.8,207.7 330.0,227.2 330.0,261.0 363.8,241.5" fill="#E6E9EE" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="318.8,181.7 363.8,207.7 330.0,227.2 285.0,201.2" fill="#FFFFFF" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="521.4,223.3 555.2,242.8 555.2,287.0 521.4,267.5" fill="#D5DAE1" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="589.0,223.3 555.2,242.8 555.2,287.0 589.0,267.5" fill="#E6E9EE" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="555.2,203.8 589.0,223.3 555.2,242.8 521.4,223.3" fill="#FFFFFF" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="352.5,240.2 397.6,266.2 397.6,300.0 352.5,274.0" fill="#D5DAE1" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="431.4,246.7 397.6,266.2 397.6,300.0 431.4,280.5" fill="#E6E9EE" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="386.3,220.7 431.4,246.7 397.6,266.2 352.5,240.2" fill="#FFFFFF" stroke="#AEB5BF" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="217.5,263.6 262.5,289.6 262.5,313.0 217.5,287.0" fill="{{ lC }}" stroke="{{ cC }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="296.3,270.1 262.5,289.6 262.5,313.0 296.3,293.5" fill="{{ rC }}" stroke="{{ cC }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="251.2,244.1 296.3,270.1 262.5,289.6 217.5,263.6" fill="{{ tC }}" stroke="{{ cC }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="618.2,263.6 639.6,275.9 639.6,295.4 618.2,283.1" fill="#F2B3AC" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="661.0,263.6 639.6,275.9 639.6,295.4 661.0,283.1" fill="#F7C9C3" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="639.6,251.2 661.0,263.6 639.6,275.9 618.2,263.6" fill="#FDE3E0" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="644.1,278.5 665.5,290.9 665.5,310.4 644.1,298.0" fill="#F2B3AC" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="686.9,278.5 665.5,290.9 665.5,310.4 686.9,298.0" fill="#F7C9C3" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="665.5,266.2 686.9,278.5 665.5,290.9 644.1,278.5" fill="#FDE3E0" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="573.2,289.6 594.6,301.9 594.6,321.4 573.2,309.1" fill="{{ lB }}" stroke="{{ cB }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="616.0,289.6 594.6,301.9 594.6,321.4 616.0,309.1" fill="{{ rB }}" stroke="{{ cB }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="594.6,277.2 616.0,289.6 594.6,301.9 573.2,289.6" fill="{{ tB }}" stroke="{{ cB }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="670.0,293.5 691.4,305.8 691.4,325.3 670.0,313.0" fill="#F2B3AC" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="712.8,293.5 691.4,305.8 691.4,325.3 712.8,313.0" fill="#F7C9C3" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="691.4,281.2 712.8,293.5 691.4,305.8 670.0,293.5" fill="#FDE3E0" stroke="#D92D20" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="599.1,304.5 620.5,316.9 620.5,336.4 599.1,324.0" fill="{{ lB }}" stroke="{{ cB }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="641.9,304.5 620.5,316.9 620.5,336.4 641.9,324.0" fill="{{ rB }}" stroke="{{ cB }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="620.5,292.2 641.9,304.5 620.5,316.9 599.1,304.5" fill="{{ tB }}" stroke="{{ cB }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="528.2,315.6 549.6,327.9 549.6,347.4 528.2,335.1" fill="{{ lC }}" stroke="{{ cC }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="571.0,315.6 549.6,327.9 549.6,347.4 571.0,335.1" fill="{{ rC }}" stroke="{{ cC }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="549.6,303.2 571.0,315.6 549.6,327.9 528.2,315.6" fill="{{ tC }}" stroke="{{ cC }}" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="483.1,341.6 504.5,353.9 504.5,373.4 483.1,361.1" fill="#A9CBF2" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="525.9,341.6 504.5,353.9 504.5,373.4 525.9,361.1" fill="#C2DAF6" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="504.5,329.2 525.9,341.6 504.5,353.9 483.1,341.6" fill="#DCEBFB" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="509.0,356.5 530.4,368.9 530.4,388.4 509.0,376.0" fill="#A9CBF2" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="551.8,356.5 530.4,368.9 530.4,388.4 551.8,376.0" fill="#C2DAF6" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="530.4,344.2 551.8,356.5 530.4,368.9 509.0,356.5" fill="#DCEBFB" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="438.1,367.6 459.5,379.9 459.5,399.4 438.1,387.1" fill="#A9CBF2" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="480.9,367.6 459.5,379.9 459.5,399.4 480.9,387.1" fill="#C2DAF6" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><polygon points="459.5,355.2 480.9,367.6 459.5,379.9 438.1,367.6" fill="#DCEBFB" stroke="#1D6FD1" stroke-width="1" stroke-linejoin="round"></polygon><circle cx="555.2" cy="217.3" r="5" fill="#D92D20"><animate attributeName="opacity" values="1;0.25;1" dur="1.2s" repeatCount="indefinite"></animate></circle><circle cx="555.2" cy="217.3" r="14" fill="#D92D20" opacity="0.2" filter="url(#glow)"></circle><circle r="4" fill="#D92D20"><animateMotion dur="3s" repeatCount="indefinite" path="M290.6 101.5 L324.4 134.0 L504.5 238.0 L600.2 260.7 L628.4 277.0"></animateMotion></circle><circle r="4" fill="#D92D20"><animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M290.6 101.5 L324.4 134.0 L504.5 238.0 L600.2 260.7 L628.4 277.0"></animateMotion></circle><circle r="3.5" fill="{{ cB }}" opacity="{{ pulseB }}"><animateMotion dur="3.6s" repeatCount="indefinite" path="M290.6 101.5 L211.8 173.0 L414.5 290.0 L555.2 286.7 L583.3 303.0"></animateMotion></circle><circle r="3.5" fill="{{ cC }}" opacity="{{ pulseC }}"><animateMotion dur="3.4s" repeatCount="indefinite" path="M462.9 236.0 L279.4 277.0 L279.4 303.0 L510.2 312.7 L538.3 329.0"></animateMotion></circle><text x="273.7" y="60.599999999999994" fill="#B42318" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">SL-2291</text><text x="206.2" y="99.6" fill="#4A505B" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">SL-2288</text><text x="482.0" y="183.4" fill="#B42318" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">L1 · M-3 · T-14</text><text x="346.9" y="105.4" fill="#4A505B" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">L1 · M-1</text><text x="414.5" y="144.4" fill="#4A505B" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">L1 · M-2</text><text x="256.9" y="157.4" fill="#4A505B" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">L2 · M-4</text><text x="324.4" y="196.4" fill="#4A505B" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">L2 · M-5</text><text x="392.0" y="235.4" fill="#4A505B" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">L2 · T-21</text><text x="256.9" y="258.9" fill="{{ kC }}" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">R-17 · source?</text><text x="591.2" y="220.6" fill="#B42318" font-size="11" font-weight="500" text-anchor="start" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">CMM · DEFECT</text><text x="712.8" y="160.1" fill="#B4470A" font-size="11" font-weight="500" text-anchor="middle" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">TRUCK → OEM-A · 16:30</text><text x="707.2" y="326.8" fill="{{ kA }}" font-size="11.5" font-weight="600" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">OEM-A {{ pA }}</text><text x="662.1" y="352.8" fill="{{ kB }}" font-size="11.5" font-weight="600" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">OEM-B {{ pB }}</text><text x="617.1" y="378.8" fill="{{ kC }}" font-size="11.5" font-weight="600" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">OEM-C {{ pC }}</text><text x="572.1" y="404.8" fill="{{ kD }}" font-size="11.5" font-weight="600" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">OEM-D {{ pD }}</text><text x="527.0" y="430.8" fill="{{ kE }}" font-size="11.5" font-weight="600" stroke="#FFFFFF" stroke-width="3.5" style="paint-order: stroke" font-family="IBM Plex Mono, monospace">OEM-E {{ pE }}</text></svg>
+      </div>
+
+      <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+
+        <div style="background: #F7F8F6; border: 1px solid #E3E5E0; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #5B616B">COPILOT</span>
+            <span style="display: flex; align-items: flex-end; gap: 3px; height: 18px" aria-hidden="true">
+              <span style="width: 3px; height: 8px; background: #E8590C; border-radius: 2px"></span><span style="width: 3px; height: 16px; background: #E8590C; border-radius: 2px"></span><span style="width: 3px; height: 11px; background: #E8590C; border-radius: 2px"></span><span style="width: 3px; height: 18px; background: #E8590C; border-radius: 2px"></span><span style="width: 3px; height: 6px; background: #E8590C; border-radius: 2px"></span>
+            </span>
+          </div>
+          <div style="align-self: flex-end; max-width: 85%; background: #EEF0EC; border-radius: 12px 12px 4px 12px; padding: 9px 12px; font-size: 14px">Why is OEM-C held?</div>
+          <div style="max-width: 92%; background: #FFF4EC; border: 1px solid #F6D3BD; border-radius: 12px 12px 12px 4px; padding: 10px 12px; font-size: 14px; line-height: 1.5; color: #3B2414">{{ copilot }}</div>
+          <button type="button" style="min-height: 44px; border-radius: 22px; border: 1px solid #E8590C; background: #E8590C; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><path d="M12 19v3"></path></svg>
+            Hold to talk
+          </button>
+        </div>
+
+        <div style="background: #F7F8F6; border: 1px solid #E3E5E0; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #5B616B">NEXT BEST ACTIONS</span>
+          <div style="border: 1px solid #E3E5E0; background: #FFFFFF; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px"><span style="color: #B4470A">01 · TEST</span><span style="color: #5B616B">≈18 min · decides OEM-B</span></div>
+            <span style="font-size: 14px; font-weight: 600">Measure Line 2 retained shaft, same steel lot</span>
+            <sc-if value="{{ testOpen }}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <button type="button" onClick="{{ testPass }}" style="min-height: 44px; border-radius: 8px; border: 1px solid #1D6FD1; background: #1D6FD1; color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer">Record PASS</button>
+                <button type="button" onClick="{{ testFail }}" style="min-height: 44px; border-radius: 8px; border: 1px solid #D92D20; background: #FFFFFF; color: #B42318; font-size: 13px; font-weight: 600; cursor: pointer">Record FAIL</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ testDone }}" hint-placeholder-val="{{ false }}">
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: #16181D">✓ {{ testLabel }}</span>
+            </sc-if>
+          </div>
+          <div style="border: 1px solid #E3E5E0; background: #FFFFFF; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px"><span style="color: #B4470A">02 · ASK ON WHATSAPP</span><span style="color: #5B616B">≈5 min · decides OEM-C</span></div>
+            <span style="font-size: 14px; font-weight: 600">Line 1 supervisor: source of rework R-17?</span>
+            <sc-if value="{{ askOpen }}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <button type="button" onClick="{{ askNo }}" style="min-height: 44px; border-radius: 8px; border: 1px solid #16181D; background: #FFFFFF; color: #16181D; font-size: 13px; font-weight: 600; cursor: pointer">Simulate “Shift A”</button>
+                <button type="button" onClick="{{ askYes }}" style="min-height: 44px; border-radius: 8px; border: 1px solid #16181D; background: #FFFFFF; color: #16181D; font-size: 13px; font-weight: 600; cursor: pointer">Simulate “Shift B”</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ askDone }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; gap: 10px; align-items: flex-start; background: #EEF7F1; border: 1px solid #CFE6D7; border-radius: 8px; padding: 10px">
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #1E6B3E; padding-top: 2px">REPLY</span>
+                <span style="font-size: 13px; color: #16381F">{{ askLabel }}</span>
+              </div>
+            </sc-if>
+          </div>
+          <button type="button" onClick="{{ reset }}" style="align-self: flex-start; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9CCC4; background: transparent; color: #4A505B; font-size: 13px; cursor: pointer">Reset scenario</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch">
+      <div style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E0; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #5B616B">WHEN DID IT START?</span>
+            <span style="font-size: 18px; font-weight: 600">Drift most likely began <span style="color: #B4470A">11:40–12:05</span> (90% interval)</span>
+          </div>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5B616B; padding: 4px 8px; border: 1px solid #E3E5E0; border-radius: 4px">Bayesian online changepoint · Line 1 bore gauge</span>
+        </div>
+        <svg viewBox="0 0 720 230" width="100%" role="img" aria-label="Bore deviation over time: measurements stay near nominal until the 11:40 tool change, then drift upward past the upper spec limit by 14:05. The posterior for when the drift started peaks just after 11:40." style="display: block"><rect x="309.2" y="18" width="394.8" height="154" fill="#FDE3E0" opacity="0.55"></rect><line x1="46" y1="126.7" x2="704" y2="126.7" stroke="#9AA0A8" stroke-width="1.2" stroke-dasharray="3 4"></line><text x="40" y="130.7" font-size="10.5" fill="#9AA0A8" text-anchor="end" font-family="IBM Plex Mono, monospace">+0</text><line x1="46" y1="58.8" x2="704" y2="58.8" stroke="#D92D20" stroke-width="1.2"></line><text x="40" y="62.8" font-size="10.5" fill="#D92D20" text-anchor="end" font-family="IBM Plex Mono, monospace">+.015</text><line x1="46.0" y1="18" x2="46.0" y2="172" stroke="#EEF0EC" stroke-width="1"></line><text x="46.0" y="224" font-size="10.5" fill="#5B616B" text-anchor="middle" font-family="IBM Plex Mono, monospace">10:00</text><line x1="203.9" y1="18" x2="203.9" y2="172" stroke="#EEF0EC" stroke-width="1"></line><text x="203.9" y="224" font-size="10.5" fill="#5B616B" text-anchor="middle" font-family="IBM Plex Mono, monospace">11:00</text><line x1="361.8" y1="18" x2="361.8" y2="172" stroke="#EEF0EC" stroke-width="1"></line><text x="361.8" y="224" font-size="10.5" fill="#5B616B" text-anchor="middle" font-family="IBM Plex Mono, monospace">12:00</text><line x1="519.8" y1="18" x2="519.8" y2="172" stroke="#EEF0EC" stroke-width="1"></line><text x="519.8" y="224" font-size="10.5" fill="#5B616B" text-anchor="middle" font-family="IBM Plex Mono, monospace">13:00</text><line x1="677.7" y1="18" x2="677.7" y2="172" stroke="#EEF0EC" stroke-width="1"></line><text x="677.7" y="224" font-size="10.5" fill="#5B616B" text-anchor="middle" font-family="IBM Plex Mono, monospace">14:00</text><line x1="309.2" y1="14" x2="309.2" y2="172" stroke="#16181D" stroke-width="1.2" stroke-dasharray="4 3"></line><text x="315.2" y="26" font-size="10.5" fill="#16181D" font-family="IBM Plex Mono, monospace">T-14 change 11:40</text><circle cx="46.0" cy="130.0" r="2.8" fill="#7A818B"></circle><circle cx="59.2" cy="120.2" r="2.8" fill="#7A818B"></circle><circle cx="72.3" cy="129.6" r="2.8" fill="#7A818B"></circle><circle cx="85.5" cy="130.7" r="2.8" fill="#7A818B"></circle><circle cx="98.6" cy="138.5" r="2.8" fill="#7A818B"></circle><circle cx="111.8" cy="129.4" r="2.8" fill="#7A818B"></circle><circle cx="125.0" cy="112.6" r="2.8" fill="#7A818B"></circle><circle cx="138.1" cy="121.3" r="2.8" fill="#7A818B"></circle><circle cx="151.3" cy="113.6" r="2.8" fill="#7A818B"></circle><circle cx="164.4" cy="123.5" r="2.8" fill="#7A818B"></circle><circle cx="177.6" cy="121.7" r="2.8" fill="#7A818B"></circle><circle cx="190.8" cy="124.4" r="2.8" fill="#7A818B"></circle><circle cx="203.9" cy="147.8" r="2.8" fill="#7A818B"></circle><circle cx="217.1" cy="115.9" r="2.8" fill="#7A818B"></circle><circle cx="230.2" cy="120.3" r="2.8" fill="#7A818B"></circle><circle cx="243.4" cy="120.4" r="2.8" fill="#7A818B"></circle><circle cx="256.6" cy="148.2" r="2.8" fill="#7A818B"></circle><circle cx="269.7" cy="148.8" r="2.8" fill="#7A818B"></circle><circle cx="282.9" cy="138.0" r="2.8" fill="#7A818B"></circle><circle cx="296.0" cy="132.6" r="2.8" fill="#7A818B"></circle><circle cx="309.2" cy="122.8" r="2.8" fill="#D92D20"></circle><circle cx="322.4" cy="124.5" r="2.8" fill="#D92D20"></circle><circle cx="335.5" cy="114.5" r="2.8" fill="#D92D20"></circle><circle cx="348.7" cy="126.4" r="2.8" fill="#D92D20"></circle><circle cx="361.8" cy="111.5" r="2.8" fill="#D92D20"></circle><circle cx="375.0" cy="107.7" r="2.8" fill="#D92D20"></circle><circle cx="388.2" cy="118.2" r="2.8" fill="#D92D20"></circle><circle cx="401.3" cy="85.2" r="2.8" fill="#D92D20"></circle><circle cx="414.5" cy="97.2" r="2.8" fill="#D92D20"></circle><circle cx="427.6" cy="86.2" r="2.8" fill="#D92D20"></circle><circle cx="440.8" cy="106.5" r="2.8" fill="#D92D20"></circle><circle cx="454.0" cy="105.2" r="2.8" fill="#D92D20"></circle><circle cx="467.1" cy="97.3" r="2.8" fill="#D92D20"></circle><circle cx="480.3" cy="91.5" r="2.8" fill="#D92D20"></circle><circle cx="493.4" cy="79.3" r="2.8" fill="#D92D20"></circle><circle cx="506.6" cy="81.4" r="2.8" fill="#D92D20"></circle><circle cx="519.8" cy="87.4" r="2.8" fill="#D92D20"></circle><circle cx="532.9" cy="91.0" r="2.8" fill="#D92D20"></circle><circle cx="546.1" cy="82.7" r="2.8" fill="#D92D20"></circle><circle cx="559.2" cy="57.8" r="2.8" fill="#D92D20"></circle><circle cx="572.4" cy="80.7" r="2.8" fill="#D92D20"></circle><circle cx="585.6" cy="64.6" r="2.8" fill="#D92D20"></circle><circle cx="598.7" cy="59.4" r="2.8" fill="#D92D20"></circle><circle cx="611.9" cy="80.9" r="2.8" fill="#D92D20"></circle><circle cx="625.0" cy="58.6" r="2.8" fill="#D92D20"></circle><circle cx="638.2" cy="39.9" r="2.8" fill="#D92D20"></circle><circle cx="651.4" cy="79.2" r="2.8" fill="#D92D20"></circle><circle cx="664.5" cy="54.9" r="2.8" fill="#D92D20"></circle><circle cx="677.7" cy="49.3" r="2.8" fill="#D92D20"></circle><circle cx="690.8" cy="45.2" r="4.5" fill="#D92D20" stroke="#FFFFFF" stroke-width="1.5"></circle><text x="682.8" y="36.2" font-size="10.5" fill="#B42318" text-anchor="end" font-family="IBM Plex Mono, monospace">failed part 14:05</text><line x1="46" y1="204" x2="704" y2="204" stroke="#E3E5E0" stroke-width="1"></line><path d="M243.4 204.0 L245.5 203.9 L247.6 203.9 L249.7 203.9 L251.8 203.9 L253.9 203.8 L256.0 203.8 L258.1 203.7 L260.2 203.6 L262.4 203.5 L264.5 203.3 L266.6 203.1 L268.7 202.9 L270.8 202.7 L272.9 202.3 L275.0 202.0 L277.1 201.5 L279.2 201.0 L281.3 200.5 L283.4 199.8 L285.5 199.1 L287.6 198.2 L289.7 197.3 L291.8 196.3 L293.9 195.3 L296.0 194.1 L298.1 192.9 L300.3 191.7 L302.4 190.4 L304.5 189.1 L306.6 187.8 L308.7 186.6 L310.8 185.4 L312.9 184.2 L315.0 183.2 L317.1 182.3 L319.2 181.5 L321.3 180.8 L323.4 180.4 L325.5 180.1 L327.6 180.0 L329.7 180.1 L331.8 180.4 L333.9 180.8 L336.0 181.5 L338.2 182.3 L340.3 183.2 L342.4 184.2 L344.5 185.4 L346.6 186.6 L348.7 187.8 L350.8 189.1 L352.9 190.4 L355.0 191.7 L357.1 192.9 L359.2 194.1 L361.3 195.3 L363.4 196.3 L365.5 197.3 L367.6 198.2 L369.7 199.1 L371.8 199.8 L373.9 200.5 L376.1 201.0 L378.2 201.5 L380.3 202.0 L382.4 202.3 L384.5 202.7 L386.6 202.9 L388.7 203.1 L390.8 203.3 L392.9 203.5 L395.0 203.6 L397.1 203.7 L399.2 203.8 L401.3 203.8 L403.4 203.9 L405.5 203.9 L407.6 203.9 L409.7 203.9 L411.8 204.0 L414.0 204.0 L416.1 204.0 L418.2 204.0 L420.3 204.0 L422.4 204.0 L424.5 204.0 L426.6 204.0 L428.7 204.0 L430.8 204.0 L432.9 204.0 L435.0 204.0 L437.1 204.0 L439.2 204.0 L441.3 204.0 L443.4 204.0 L445.5 204.0 L447.6 204.0 L449.7 204.0 L451.9 204.0 L454.0 204.0 L454.0 204 L243.4 204 Z" fill="#E8590C" opacity="0.85"></path><text x="46" y="200" font-size="10.5" fill="#5B616B" font-family="IBM Plex Mono, monospace">P(start)</text></svg>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <div style="flex: 1 1 220px; background: #FFF4EC; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45"><strong>Suspect window narrowed</strong> from the whole shift (06:00) to after 11:40. Batches B-110 and B-111 drop out of scope.</div>
+          <div style="flex: 1 1 220px; background: #F7F8F6; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45"><strong>Matches the tool change.</strong> The changepoint lines up with T-14’s 11:40 change, which raises the tool-wear hypothesis.</div>
+        </div>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #7A818B">Demo scenario · simulated measurements. Method validated on real process data (Bosch production line, SECOM).</span>
+      </div>
+
+      <div style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E0; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #5B616B">MODEL</span>
+          <span style="font-size: 12px; color: #5B616B">Why is OEM-A at <strong style="font-family: 'IBM Plex Mono', monospace; color: #B42318">{{ pA }}</strong>?</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0">
+          <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr) 48px; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid #EEF0EC">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #7A818B; padding-top: 2px">01</span>
+            <span style="font-size: 13px; line-height: 1.45"><strong>Tool-life prior.</strong> Weibull fit on T-14 tool history, 2.4 h since change</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-align: right">0.38</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr) 48px; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid #EEF0EC">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #7A818B; padding-top: 2px">02</span>
+            <span style="font-size: 13px; line-height: 1.45"><strong>+ CMM failure</strong> on B-112, inside the drift window</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-align: right">0.55</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr) 48px; gap: 10px; align-items: start; padding: 8px 0">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #7A818B; padding-top: 2px">03</span>
+            <span style="font-size: 13px; line-height: 1.45"><strong>+ Lineage.</strong> P1–P3 hold B-112/B-113, all made after 11:40 on T-14</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; text-align: right; color: #B42318; font-weight: 600">{{ pA }}</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: center; background: #F7F8F6; border-radius: 10px; padding: 12px">
+          <svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="Reliability diagram placeholder: to be filled from the simulator benchmark" style="flex: none">
+            <rect x="6" y="6" width="80" height="80" fill="#FFFFFF" stroke="#E3E5E0"></rect>
+            <line x1="6" y1="86" x2="86" y2="6" stroke="#9AA0A8" stroke-dasharray="3 3"></line>
+            <circle cx="22" cy="70" r="3.5" fill="none" stroke="#C9CCC4"></circle><circle cx="38" cy="54" r="3.5" fill="none" stroke="#C9CCC4"></circle><circle cx="54" cy="38" r="3.5" fill="none" stroke="#C9CCC4"></circle><circle cx="70" cy="22" r="3.5" fill="none" stroke="#C9CCC4"></circle>
+          </svg>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4">
+            <strong>Calibration</strong>
+            <span style="color: #4A505B">Reliability diagram and Brier score across simulated incidents.</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #B4470A">[from benchmark run]</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px">
+          <span style="padding: 4px 8px; border-radius: 4px; background: #F1F2EE">Changepoint · BOCPD</span>
+          <span style="padding: 4px 8px; border-radius: 4px; background: #F1F2EE">Tool life · Weibull</span>
+          <span style="padding: 4px 8px; border-radius: 4px; background: #F1F2EE">Attribution · Bayesian network</span>
+          <span style="padding: 4px 8px; border-radius: 4px; background: #F1F2EE">Tests · sens/spec likelihoods</span>
+          <span style="padding: 4px 8px; border-radius: 4px; background: #F1F2EE">Records · VLM + conformal</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #F7F8F6; border: 1px solid #E3E5E0; border-radius: 14px; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B616B"><span style="font-weight: 600; letter-spacing: 0.04em">REPLAY</span><span style="font-family: 'IBM Plex Mono', monospace">14:05 → 16:30</span></div>
+        <div style="position: relative; height: 34px">
+          <div style="position: absolute; left: 0; right: 0; top: 15px; height: 4px; background: #E3E5E0; border-radius: 2px"></div>
+          <div style="position: absolute; left: 0; top: 15px; height: 4px; width: {{ progress }}%; background: #E8590C; border-radius: 2px"></div>
+          <span style="position: absolute; left: 0%; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: #D92D20"></span>
+          <span style="position: absolute; left: 3%; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: #1D6FD1"></span>
+          <span style="position: absolute; left: 15%; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: {{ mTest }}"></span>
+          <span style="position: absolute; left: 18%; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: {{ mAsk }}"></span>
+          <span style="position: absolute; left: {{ progress }}%; top: 4px; width: 4px; height: 26px; margin-left: -2px; background: #16181D; border-radius: 2px"></span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #5B616B"><span>● Defect</span><span>● OEM-D cleared</span><span>● Line 2 test</span><span>● Supervisor reply</span></div>
+      </div>
+      <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #5B616B">SHAFTS NOT SHIPPING</span>
+        <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 60px; gap: 10px; align-items: center; font-size: 12.5px">
+          <span style="color: #5B616B">Hold-all rule</span>
+          <div style="height: 10px; background: #E3E5E0; border-radius: 5px"><div style="height: 10px; width: 100%; background: #9AA0A8; border-radius: 5px"></div></div>
+          <span style="font-family: 'IBM Plex Mono', monospace; text-align: right">2,900</span>
+          <span style="color: #5B616B">With TLGP</span>
+          <div style="height: 10px; background: #E3E5E0; border-radius: 5px"><div style="height: 10px; width: {{ oursPct }}%; background: #E8590C; border-radius: 5px; transition: width 400ms ease"></div></div>
+          <span style="font-family: 'IBM Plex Mono', monospace; text-align: right; color: #B4470A">{{ oursLabel }}</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1480}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { test: null, ask: null };
+  }
+  renderVals() {
+    var test = this.state.test, ask = this.state.ask;
+    var RED = { s: '#D92D20', t: '#FDE3E0', l: '#F2B3AC', r: '#F7C9C3', k: '#B42318' };
+    var AMB = { s: '#D98E04', t: '#FFF1D1', l: '#F2D38A', r: '#F7E0A8', k: '#8A5A00' };
+    var BLU = { s: '#1D6FD1', t: '#DCEBFB', l: '#A9CBF2', r: '#C2DAF6', k: '#1D5FA0' };
+    function band(p) { return p >= 0.5 ? RED : (p < 0.15 ? BLU : AMB); }
+    var pB = test === 'pass' ? 0.04 : (test === 'fail' ? 0.88 : 0.41);
+    var pC = ask === 'no' ? 0.03 : (ask === 'yes' ? 0.79 : (test === 'pass' ? 0.30 : 0.37));
+    var pA = test === 'pass' ? 0.93 : (test === 'fail' ? 0.85 : 0.82);
+    var b = band(pB), cc = band(pC);
+    var ps = [pA, pB, pC, 0.06, test === 'pass' ? 0.09 : (test === 'fail' ? 0.14 : 0.11)];
+    var qty = [1200, 800, 400, 600, 500];
+    var held = 0, nHeld = 0, nClear = 0;
+    ps.forEach(function (p, i) { if (p >= 0.15) { held += qty[i]; nHeld++; } else { nClear++; } });
+    var copilot = 'Pallet P6 holds rework batch R-17, and its source batch was never logged. Asking the Line 1 supervisor settles it in about 5 minutes — I can send the question now.';
+    if (ask === 'no') copilot = 'The supervisor confirmed R-17 came from Shift A, which never used tool T-14. OEM-C is clear to ship.';
+    if (ask === 'yes') copilot = 'R-17 came from Shift B on tool T-14, the same run as the failed part. Keep OEM-C on hold and sort pallet P6.';
+    var self = this;
+    var steps = (test ? 1 : 0) + (ask ? 1 : 0);
+    return {
+      cB: b.s, tB: b.t, lB: b.l, rB: b.r, kB: b.k, pB: pB.toFixed(2), pulseB: b === BLU ? 0 : 1,
+      cC: cc.s, tC: cc.t, lC: cc.l, rC: cc.r, kC: cc.k, pC: pC.toFixed(2), pulseC: cc === BLU ? 0 : 1,
+      kA: RED.k, pA: pA.toFixed(2), kD: BLU.k, pD: '0.06', kE: BLU.k, pE: ps[4].toFixed(2),
+      nHeld: nHeld, nClear: nClear,
+      oursPct: Math.round(held / 2900 * 100), oursLabel: held.toLocaleString('en-IN'),
+      progress: 8 + steps * 8,
+      mTest: test ? (test === 'pass' ? '#1D6FD1' : '#D92D20') : '#C9CCC4',
+      mAsk: ask ? (ask === 'no' ? '#1D6FD1' : '#D92D20') : '#C9CCC4',
+      copilot: copilot,
+      testOpen: !test, testDone: !!test, testLabel: test === 'pass' ? 'PASS — material ruled out' : 'FAIL — material fault likely',
+      askOpen: !ask, askDone: !!ask, askLabel: ask === 'no' ? '“नहीं, R-17 सुबह शिफ्ट A का है” — Shift A, not T-14' : '“हाँ, शिफ्ट B वाला है” — Shift B on T-14',
+      testPass: function () { self.setState({ test: 'pass' }); },
+      testFail: function () { self.setState({ test: 'fail' }); },
+      askYes: function () { self.setState({ ask: 'yes' }); },
+      askNo: function () { self.setState({ ask: 'no' }); },
+      reset: function () { self.setState({ test: null, ask: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+dist
+.env
+.env.local
+.vercel
+playwright-report
+test-results
+blob-report
+notebooks/data
+notebooks/**/.ipynb_checkpoints
+*.tsbuildinfo
+.DS_Store
