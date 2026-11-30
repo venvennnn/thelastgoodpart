@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T12:49:38.387Z",
+  "generatedAt": "2026-11-30T14:43:15.774Z",
   "nIncidents": 500,
   "seeds": [
     1,
@@ -525,13 +525,16 @@
       "toolNoteOnly"
     ],
     "assignment": "seed s uses faultTypes[(s-1) % 3] and gapRates[floor(((s-1) % 9) / 3)]",
-    "isolateAt": 0.95,
     "planner": "lib/planner buildPlan, re-ranked after each realised outcome",
+    "clock": "each check spends its duration and must finish before the last truck",
+    "random": "uniform among checks that finish before the last truck",
     "holdShip": "expectedLoss: hold when hold cost <= expected escape cost",
+    "minutesToDecide": "minutes from detection until every pallet is ship-or-hold, else not decided before the truck",
     "bootstrapSamples": 1000,
     "assumptions": {
       "holdCostPerUnitHour": 0.5,
       "escapeCostPerDefective": 40,
+      "maxShipExposure": 0.02,
       "truckMissPenalty": 4000,
       "holdHours": 6,
       "thresholdHold": 0.5,
@@ -553,21 +556,23 @@
       "anomalyWatch": 0.3,
       "anomalyDrift": 0.6,
       "weibullSource": "assumed"
-    }
+    },
+    "hard": "10–20 pallets, up to 4 uncertain links, dispatch 45–90 minutes after detection",
+    "thresholdSweep": "0.01 to 0.30 step 0.01, rescore of the final exposures"
   },
   "results": {
     "holdAll": {
       "goodUnitHoursHeld": {
-        "mean": 6009.073166666671,
-        "lo": 5804.522166666665,
-        "hi": 6192.241333333334
+        "mean": 6446.906500000003,
+        "lo": 6203.7669999999935,
+        "hi": 6662.391499999991
       },
-      "checksToIsolate": {
-        "mean": null,
-        "lo": null,
-        "hi": null,
-        "isolated": 0,
-        "notIsolated": 500
+      "minutesToDecide": {
+        "mean": 0,
+        "lo": 0,
+        "hi": 0,
+        "decided": 500,
+        "notBeforeTruck": 0
       },
       "escapedDefects": {
         "mean": 0,
@@ -576,81 +581,81 @@
       },
       "ordersOnTimePct": {
         "mean": 48.36,
-        "lo": 47.16,
-        "hi": 49.52
+        "lo": 47.2,
+        "hi": 49.68
       },
       "brier": null
     },
     "randomChecks": {
       "goodUnitHoursHeld": {
-        "mean": 3073.006133333331,
-        "lo": 3042.9452333333315,
-        "hi": 3099.4151999999985
+        "mean": 6232.899833333337,
+        "lo": 6057.832333333335,
+        "hi": 6393.260833333334
       },
-      "checksToIsolate": {
-        "mean": 1.3221476510067114,
-        "lo": 1.2281879194630871,
-        "hi": 1.429530201342282,
-        "isolated": 149,
-        "notIsolated": 351
+      "minutesToDecide": {
+        "mean": 42.004,
+        "lo": 41.42,
+        "hi": 42.678,
+        "decided": 500,
+        "notBeforeTruck": 0
       },
       "escapedDefects": {
-        "mean": 11.362,
-        "lo": 4.992,
-        "hi": 18.958
+        "mean": 0,
+        "lo": 0,
+        "hi": 0
       },
       "ordersOnTimePct": {
-        "mean": 73.68,
-        "lo": 72.96,
-        "hi": 74.52
+        "mean": 57.2,
+        "lo": 56.6,
+        "hi": 57.8
       },
       "brier": null
     },
     "ours": {
       "goodUnitHoursHeld": {
-        "mean": 3035.176033333331,
-        "lo": 3009.126433333332,
-        "hi": 3060.190666666667
+        "mean": 5833.973166666674,
+        "lo": 5660.290833333336,
+        "hi": 6001.624333333336
       },
-      "checksToIsolate": {
-        "mean": 1.6729559748427674,
-        "lo": 1.559748427672956,
-        "hi": 1.7861635220125787,
-        "isolated": 159,
-        "notIsolated": 341
+      "minutesToDecide": {
+        "mean": 37.584,
+        "lo": 36.636,
+        "hi": 38.496,
+        "decided": 500,
+        "notBeforeTruck": 0
       },
       "escapedDefects": {
-        "mean": 10.084,
-        "lo": 3.792,
-        "hi": 17.692
+        "mean": 0,
+        "lo": 0,
+        "hi": 0
       },
       "ordersOnTimePct": {
-        "mean": 73.64,
-        "lo": 72.8,
-        "hi": 74.44
+        "mean": 60,
+        "lo": 60,
+        "hi": 60
       },
       "brier": {
-        "mean": 0.007237050977928639,
-        "lo": 0.004620493443149867,
-        "hi": 0.01021429747444263
+        "mean": 0.004518519481574851,
+        "lo": 0.0026344835510749647,
+        "hi": 0.0067720482578639265
       }
     }
   },
   "reliability": [
     {
-      "pMean": 0.014006449986402984,
-      "freq": 0.004920721705850191,
-      "count": 1829
+      "pMean": 0.00993319325872801,
+      "freq": 0.004357298474945534,
+      "count": 1836
     },
     {
-      "pMean": 0.30000000000000004,
-      "freq": 0,
-      "count": 0
+      "pMean": 0.28631062526542267,
+      "freq": 0.6666666666666666,
+      "count": 9
     },
     {
-      "pMean": 0.5,
+      "pMean": 0.42088039384259374,
       "freq": 0,
-      "count": 0
+      "count": 1
     },
     {
       "pMean": 0.7,
@@ -658,10 +663,2042 @@
       "count": 0
     },
     {
-      "pMean": 0.9950055917868624,
-      "freq": 0.9821162444113264,
-      "count": 671
+      "pMean": 0.9974031227219724,
+      "freq": 1,
+      "count": 654
     }
   ],
+  "reliabilityMid": [
+    {
+      "pMean": 0.09460497858394505,
+      "freq": 0.0673076923076923,
+      "count": 104
+    },
+    {
+      "pMean": 0.28631062526542267,
+      "freq": 0.6666666666666666,
+      "count": 9
+    },
+    {
+      "pMean": 0.42088039384259374,
+      "freq": 0,
+      "count": 1
+    },
+    {
+      "pMean": 0.7,
+      "freq": 0,
+      "count": 0
+    },
+    {
+      "pMean": 0.9,
+      "freq": 0,
+      "count": 0
+    }
+  ],
+  "brierMid": 0.0883100984799157,
+  "tradeoff": {
+    "randomChecks": [
+      {
+        "threshold": 0.01,
+        "goodUnitHoursHeld": 6232.899833333337,
+        "escapedDefects": 0
+      },
+      {
+        "threshold": 0.02,
+        "goodUnitHoursHeld": 6232.899833333337,
+        "escapedDefects": 0
+      },
+      {
+        "threshold": 0.03,
+        "goodUnitHoursHeld": 5516.419833333343,
+        "escapedDefects": 0
+      },
+      {
+        "threshold": 0.04,
+        "goodUnitHoursHeld": 4273.416333333334,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.05,
+        "goodUnitHoursHeld": 4031.176333333337,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.06,
+        "goodUnitHoursHeld": 3939.149666666671,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.07,
+        "goodUnitHoursHeld": 3914.0830000000037,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.08,
+        "goodUnitHoursHeld": 3604.242999999999,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.09,
+        "goodUnitHoursHeld": 3456.377799999997,
+        "escapedDefects": 3.754
+      },
+      {
+        "threshold": 0.1,
+        "goodUnitHoursHeld": 3190.7386999999976,
+        "escapedDefects": 8.844
+      },
+      {
+        "threshold": 0.11,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.12,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.13,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.14,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.15,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.16,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.17,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.18,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.19,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.2,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.21,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.22,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.23,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.24,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.25,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.26,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.27,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.28,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.29,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      },
+      {
+        "threshold": 0.3,
+        "goodUnitHoursHeld": 3188.8546999999976,
+        "escapedDefects": 10.084
+      }
+    ],
+    "ours": [
+      {
+        "threshold": 0.01,
+        "goodUnitHoursHeld": 5833.973166666674,
+        "escapedDefects": 0
+      },
+      {
+        "threshold": 0.02,
+        "goodUnitHoursHeld": 5833.973166666674,
+        "escapedDefects": 0
+      },
+      {
+        "threshold": 0.03,
+        "goodUnitHoursHeld": 5191.759833333342,
+        "escapedDefects": 0
+      },
+      {
+        "threshold": 0.04,
+        "goodUnitHoursHeld": 4105.423000000001,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.05,
+        "goodUnitHoursHeld": 3896.5963333333357,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.06,
+        "goodUnitHoursHeld": 3804.943000000003,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.07,
+        "goodUnitHoursHeld": 3787.929666666669,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.08,
+        "goodUnitHoursHeld": 3729.6630000000023,
+        "escapedDefects": 0.002
+      },
+      {
+        "threshold": 0.09,
+        "goodUnitHoursHeld": 3582.357800000001,
+        "escapedDefects": 3.754
+      },
+      {
+        "threshold": 0.1,
+        "goodUnitHoursHeld": 3335.400966666666,
+        "escapedDefects": 7.588
+      },
+      {
+        "threshold": 0.11,
+        "goodUnitHoursHeld": 3265.1856333333326,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.12,
+        "goodUnitHoursHeld": 3172.7322999999988,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.13,
+        "goodUnitHoursHeld": 3120.0922999999984,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.14,
+        "goodUnitHoursHeld": 3111.745633333332,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.15,
+        "goodUnitHoursHeld": 3086.065633333332,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.16,
+        "goodUnitHoursHeld": 3077.7189666666654,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.17,
+        "goodUnitHoursHeld": 3069.3722999999986,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.18,
+        "goodUnitHoursHeld": 3069.3722999999986,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.19,
+        "goodUnitHoursHeld": 3069.3722999999986,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.2,
+        "goodUnitHoursHeld": 3069.3722999999986,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.21,
+        "goodUnitHoursHeld": 3069.3722999999986,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.22,
+        "goodUnitHoursHeld": 3061.0256333333314,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.23,
+        "goodUnitHoursHeld": 3061.0256333333314,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.24,
+        "goodUnitHoursHeld": 3061.0256333333314,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.25,
+        "goodUnitHoursHeld": 3061.0256333333314,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.26,
+        "goodUnitHoursHeld": 3061.0256333333314,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.27,
+        "goodUnitHoursHeld": 3061.0256333333314,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.28,
+        "goodUnitHoursHeld": 3061.0256333333314,
+        "escapedDefects": 8.828
+      },
+      {
+        "threshold": 0.29,
+        "goodUnitHoursHeld": 3057.685166666665,
+        "escapedDefects": 11.4
+      },
+      {
+        "threshold": 0.3,
+        "goodUnitHoursHeld": 3035.7210333333314,
+        "escapedDefects": 15.216
+      }
+    ]
+  },
+  "curve": "Neither curve dominates. Ours is lower at 12 holdings and random at 4. On the shared holding range 3188.9–5834.0 good unit-hours, mean escaped defects are ours 1.258 and random 0.987 (21 evenly spaced holdings).",
+  "operatingPoint": "Largest threshold where ours has ≤ 0.01 escaped defects per incident: 0.08. Ours holds 3729.7 good unit-hours and lets 0.0020 defects escape. Random at the same threshold holds 3604.2 good unit-hours and lets 0.0020 defects escape.",
+  "zeroEscape": {
+    "holdAll": {
+      "mean": 6446.906500000003,
+      "lo": 6224.013833333326,
+      "hi": 6650.108499999996
+    },
+    "randomChecks": {
+      "mean": 6232.899833333337,
+      "lo": 6059.7583333333405,
+      "hi": 6396.787333333331
+    },
+    "ours": {
+      "mean": 5833.973166666674,
+      "lo": 5668.48816666667,
+      "hi": 6001.515166666665
+    }
+  },
+  "reductionVsHoldAll": {
+    "randomChecks": {
+      "mean": 3.3195249018527897,
+      "lo": 1.4550139566353804,
+      "hi": 5.347087330285618
+    },
+    "ours": {
+      "mean": 9.507402245299021,
+      "lo": 7.438582673320829,
+      "hi": 11.515333076270329
+    }
+  },
+  "reductionVsRandom": {
+    "mean": 6.400338162555034,
+    "lo": 5.387108909000082,
+    "hi": 7.398685626991996
+  },
+  "diagnostics": {
+    "candidates": {
+      "n": 500,
+      "mean": 2.868,
+      "min": 2,
+      "max": 5
+    },
+    "sameChecks": {
+      "exact": 114,
+      "set": 304,
+      "n": 500
+    },
+    "slices": {
+      "byFault": [
+        {
+          "label": "toolWear",
+          "n": 167,
+          "goodUnitHoursHeld": {
+            "holdAll": 7760.470059880238,
+            "randomChecks": 7484.84131736527,
+            "ours": 7191.108782435129
+          },
+          "escapedDefects": {
+            "holdAll": 0,
+            "randomChecks": 0,
+            "ours": 0
+          },
+          "ordersOnTimePct": {
+            "holdAll": 48.1437125748503,
+            "randomChecks": 57.365269461077844,
+            "ours": 60
+          },
+          "minutesToDecide": {
+            "holdAll": {
+              "mean": 0,
+              "decided": 167,
+              "notBeforeTruck": 0
+            },
+            "randomChecks": {
+              "mean": 42.191616766467064,
+              "decided": 167,
+              "notBeforeTruck": 0
+            },
+            "ours": {
+              "mean": 41.2814371257485,
+              "decided": 167,
+              "notBeforeTruck": 0
+            }
+          },
+          "brier": 0.00047967136811491315
+        },
+        {
+          "label": "material",
+          "n": 167,
+          "goodUnitHoursHeld": {
+            "holdAll": 3862.8393213572886,
+            "randomChecks": 3695.264471057885,
+            "ours": 3138.238522954092
+          },
+          "escapedDefects": {
+            "holdAll": 0,
+            "randomChecks": 0,
+            "ours": 0
+          },
+          "ordersOnTimePct": {
+            "holdAll": 48.862275449101794,
+            "randomChecks": 57.365269461077844,
+            "ours": 60
+          },
+          "minutesToDecide": {
+            "holdAll": {
+              "mean": 0,
+              "decided": 167,
+              "notBeforeTruck": 0
+            },
+            "randomChecks": {
+              "mean": 41.76047904191617,
+              "decided": 167,
+              "notBeforeTruck": 0
+            },
+            "ours": {
+              "mean": 30.395209580838323,
+              "decided": 167,
+              "notBeforeTruck": 0
+            }
+          },
+          "brier": 0.010516152638246777
+        },
+        {
+          "label": "machine",
+          "n": 166,
+          "goodUnitHoursHeld": {
+            "holdAll": 7725.06375502008,
+            "randomChecks": 7526.338855421684,
+            "ours": 7180.636044176705
+          },
+          "escapedDefects": {
+            "holdAll": 0,
+            "randomChecks": 0,
+            "ours": 0
+          },
+          "ordersOnTimePct": {
+            "holdAll": 48.0722891566265,
+            "randomChecks": 56.86746987951807,
+            "ours": 60
+          },
+          "minutesToDecide": {
+            "holdAll": {
+              "mean": 0,
+              "decided": 166,
+              "notBeforeTruck": 0
+            },
+            "randomChecks": {
+              "mean": 42.06024096385542,
+              "decided": 166,
+              "notBeforeTruck": 0
+            },
+            "ours": {
+              "mean": 41.096385542168676,
+              "decided": 166,
+              "notBeforeTruck": 0
+            }
+          },
+          "brier": 0.0025479345284639826
+        }
+      ],
+      "byGap": [
+        {
+          "label": "0.1",
+          "n": 168,
+          "goodUnitHoursHeld": {
+            "holdAll": 5537.295634920635,
+            "randomChecks": 5976.204365079364,
+            "ours": 5744.636904761904
+          },
+          "escapedDefects": {
+            "holdAll": 0,
+            "randomChecks": 0,
+            "ours": 0
+          },
+          "ordersOnTimePct": {
+            "holdAll": 55.11904761904762,
+            "randomChecks": 58.80952380952381,
+            "ours": 60
+          },
+          "minutesToDecide": {
+            "holdAll": {
+              "mean": 0,
+              "decided": 168,
+              "notBeforeTruck": 0
+            },
+            "randomChecks": {
+              "mean": 38.51190476190476,
+              "decided": 168,
+              "notBeforeTruck": 0
+            },
+            "ours": {
+              "mean": 34.214285714285715,
+              "decided": 168,
+              "notBeforeTruck": 0
+            }
+          },
+          "brier": 0.004147596401514933
+        },
+        {
+          "label": "0.3",
+          "n": 167,
+          "goodUnitHoursHeld": {
+            "holdAll": 6428.688622754489,
+            "randomChecks": 6204.457085828343,
+            "ours": 5832.33133732535
+          },
+          "escapedDefects": {
+            "holdAll": 0,
+            "randomChecks": 0,
+            "ours": 0
+          },
+          "ordersOnTimePct": {
+            "holdAll": 48.50299401197605,
+            "randomChecks": 57.48502994011976,
+            "ours": 60
+          },
+          "minutesToDecide": {
+            "holdAll": {
+              "mean": 0,
+              "decided": 167,
+              "notBeforeTruck": 0
+            },
+            "randomChecks": {
+              "mean": 42.01796407185629,
+              "decided": 167,
+              "notBeforeTruck": 0
+            },
+            "ours": {
+              "mean": 37.50898203592814,
+              "decided": 167,
+              "notBeforeTruck": 0
+            }
+          },
+          "brier": 0.0036796574971964357
+        },
+        {
+          "label": "0.5",
+          "n": 165,
+          "goodUnitHoursHeld": {
+            "holdAll": 7391.49444444444,
+            "randomChecks": 6523.05,
+            "ours": 5926.595454545457
+          },
+          "escapedDefects": {
+            "holdAll": 0,
+            "randomChecks": 0,
+            "ours": 0
+          },
+          "ordersOnTimePct": {
+            "holdAll": 41.333333333333336,
+            "randomChecks": 55.27272727272727,
+            "ours": 60
+          },
+          "minutesToDecide": {
+            "holdAll": {
+              "mean": 0,
+              "decided": 165,
+              "notBeforeTruck": 0
+            },
+            "randomChecks": {
+              "mean": 45.54545454545455,
+              "decided": 165,
+              "notBeforeTruck": 0
+            },
+            "ours": {
+              "mean": 41.09090909090909,
+              "decided": 165,
+              "notBeforeTruck": 0
+            }
+          },
+          "brier": 0.005745216626067337
+        }
+      ],
+      "byMinutes": [
+        {
+          "label": "145 min",
+          "n": 500,
+          "goodUnitHoursHeld": {
+            "holdAll": 6446.906500000003,
+            "randomChecks": 6232.899833333337,
+            "ours": 5833.973166666674
+          },
+          "escapedDefects": {
+            "holdAll": 0,
+            "randomChecks": 0,
+            "ours": 0
+          },
+          "ordersOnTimePct": {
+            "holdAll": 48.36,
+            "randomChecks": 57.2,
+            "ours": 60
+          },
+          "minutesToDecide": {
+            "holdAll": {
+              "mean": 0,
+              "decided": 500,
+              "notBeforeTruck": 0
+            },
+            "randomChecks": {
+              "mean": 42.004,
+              "decided": 500,
+              "notBeforeTruck": 0
+            },
+            "ours": {
+              "mean": 37.584,
+              "decided": 500,
+              "notBeforeTruck": 0
+            }
+          },
+          "brier": 0.004518519481574851
+        }
+      ]
+    },
+    "escapes": [],
+    "calibrationMid": {
+      "points": 114,
+      "total": 2500,
+      "brier": 0.0883100984799157,
+      "bins": [
+        {
+          "pMean": 0.09460497858394505,
+          "freq": 0.0673076923076923,
+          "count": 104
+        },
+        {
+          "pMean": 0.28631062526542267,
+          "freq": 0.6666666666666666,
+          "count": 9
+        },
+        {
+          "pMean": 0.42088039384259374,
+          "freq": 0,
+          "count": 1
+        },
+        {
+          "pMean": 0.7,
+          "freq": 0,
+          "count": 0
+        },
+        {
+          "pMean": 0.9,
+          "freq": 0,
+          "count": 0
+        }
+      ]
+    }
+  },
+  "hard": {
+    "nIncidents": 500,
+    "results": {
+      "holdAll": {
+        "goodUnitHoursHeld": {
+          "mean": 4169.717583333334,
+          "lo": 4040.1100416666673,
+          "hi": 4300.638625000005
+        },
+        "minutesToDecide": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "decided": 500,
+          "notBeforeTruck": 0
+        },
+        "escapedDefects": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "ordersOnTimePct": {
+          "mean": 16.433650793650823,
+          "lo": 15.172063492063508,
+          "hi": 17.6611904761905
+        },
+        "brier": null
+      },
+      "randomChecks": {
+        "goodUnitHoursHeld": {
+          "mean": 4880.1869166666675,
+          "lo": 4747.945916666664,
+          "hi": 5009.747374999999
+        },
+        "minutesToDecide": {
+          "mean": null,
+          "lo": null,
+          "hi": null,
+          "decided": 0,
+          "notBeforeTruck": 500
+        },
+        "escapedDefects": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "ordersOnTimePct": {
+          "mean": 8.677619047619057,
+          "lo": 7.780317460317467,
+          "hi": 9.662857142857156
+        },
+        "brier": null
+      },
+      "ours": {
+        "goodUnitHoursHeld": {
+          "mean": 4211.269583333327,
+          "lo": 4085.054416666663,
+          "hi": 4337.826499999998
+        },
+        "minutesToDecide": {
+          "mean": 29.545098039215688,
+          "lo": 27.498039215686273,
+          "hi": 31.44313725490196,
+          "decided": 255,
+          "notBeforeTruck": 245
+        },
+        "escapedDefects": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0
+        },
+        "ordersOnTimePct": {
+          "mean": 18.52674603174606,
+          "lo": 17.42222222222228,
+          "hi": 19.73206349206352
+        },
+        "brier": {
+          "mean": 0.043789188921452074,
+          "lo": 0.03869836173258031,
+          "hi": 0.04892805272223404
+        }
+      }
+    },
+    "reliability": [
+      {
+        "pMean": 0.032494381979731854,
+        "freq": 0.0022641509433962265,
+        "count": 1325
+      },
+      {
+        "pMean": 0.32883168462192125,
+        "freq": 0.16932907348242812,
+        "count": 313
+      },
+      {
+        "pMean": 0.4840827453308771,
+        "freq": 0.03409090909090909,
+        "count": 88
+      },
+      {
+        "pMean": 0.6476891999937618,
+        "freq": 0.6323529411764706,
+        "count": 340
+      },
+      {
+        "pMean": 0.9968018583676186,
+        "freq": 0.9972067039106145,
+        "count": 1790
+      }
+    ],
+    "reliabilityMid": [
+      {
+        "pMean": 0.11961495735757594,
+        "freq": 0.008982035928143712,
+        "count": 334
+      },
+      {
+        "pMean": 0.32883168462192125,
+        "freq": 0.16932907348242812,
+        "count": 313
+      },
+      {
+        "pMean": 0.4840827453308771,
+        "freq": 0.03409090909090909,
+        "count": 88
+      },
+      {
+        "pMean": 0.6476891999937618,
+        "freq": 0.6323529411764706,
+        "count": 340
+      },
+      {
+        "pMean": 0.8783197002665957,
+        "freq": 0.8275862068965517,
+        "count": 29
+      }
+    ],
+    "brierMid": 0.14952893394060088,
+    "tradeoff": {
+      "randomChecks": [
+        {
+          "threshold": 0.01,
+          "goodUnitHoursHeld": 4896.690916666668,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.02,
+          "goodUnitHoursHeld": 4880.1869166666675,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.03,
+          "goodUnitHoursHeld": 4796.781583333336,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.04,
+          "goodUnitHoursHeld": 4722.533583333335,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.05,
+          "goodUnitHoursHeld": 4707.512250000002,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.06,
+          "goodUnitHoursHeld": 4698.506916666668,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.07,
+          "goodUnitHoursHeld": 4688.658916666668,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.08,
+          "goodUnitHoursHeld": 4687.176250000001,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.09,
+          "goodUnitHoursHeld": 4660.650375000001,
+          "escapedDefects": 0.128
+        },
+        {
+          "threshold": 0.1,
+          "goodUnitHoursHeld": 4641.4365750000015,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.11,
+          "goodUnitHoursHeld": 4636.188575000001,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.12,
+          "goodUnitHoursHeld": 4612.073908333333,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.13,
+          "goodUnitHoursHeld": 4607.508575,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.14,
+          "goodUnitHoursHeld": 4595.164574999999,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.15,
+          "goodUnitHoursHeld": 4590.567241666666,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.16,
+          "goodUnitHoursHeld": 4589.089908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.17,
+          "goodUnitHoursHeld": 4589.089908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.18,
+          "goodUnitHoursHeld": 4589.089908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.19,
+          "goodUnitHoursHeld": 4589.089908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.2,
+          "goodUnitHoursHeld": 4589.089908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.21,
+          "goodUnitHoursHeld": 4589.089908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.22,
+          "goodUnitHoursHeld": 4589.089908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.23,
+          "goodUnitHoursHeld": 4586.007241666665,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.24,
+          "goodUnitHoursHeld": 4586.007241666665,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.25,
+          "goodUnitHoursHeld": 4586.007241666665,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.26,
+          "goodUnitHoursHeld": 4582.977908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.27,
+          "goodUnitHoursHeld": 4582.977908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.28,
+          "goodUnitHoursHeld": 4582.977908333332,
+          "escapedDefects": 0.376
+        },
+        {
+          "threshold": 0.29,
+          "goodUnitHoursHeld": 4579.899374999999,
+          "escapedDefects": 0.512
+        },
+        {
+          "threshold": 0.3,
+          "goodUnitHoursHeld": 4562.580974999998,
+          "escapedDefects": 0.886
+        }
+      ],
+      "ours": [
+        {
+          "threshold": 0.01,
+          "goodUnitHoursHeld": 4224.760249999996,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.02,
+          "goodUnitHoursHeld": 4211.269583333327,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.03,
+          "goodUnitHoursHeld": 4180.738916666662,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.04,
+          "goodUnitHoursHeld": 4173.053583333329,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.05,
+          "goodUnitHoursHeld": 4169.896249999995,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.06,
+          "goodUnitHoursHeld": 4168.354916666662,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.07,
+          "goodUnitHoursHeld": 4168.354916666662,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.08,
+          "goodUnitHoursHeld": 4168.354916666662,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.09,
+          "goodUnitHoursHeld": 4149.328249999994,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.1,
+          "goodUnitHoursHeld": 4128.325583333328,
+          "escapedDefects": 0
+        },
+        {
+          "threshold": 0.11,
+          "goodUnitHoursHeld": 4042.569916666662,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.12,
+          "goodUnitHoursHeld": 3889.9565833333304,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.13,
+          "goodUnitHoursHeld": 3827.9272499999965,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.14,
+          "goodUnitHoursHeld": 3803.0472499999973,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.15,
+          "goodUnitHoursHeld": 3782.209916666664,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.16,
+          "goodUnitHoursHeld": 3775.161916666664,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.17,
+          "goodUnitHoursHeld": 3775.161916666664,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.18,
+          "goodUnitHoursHeld": 3766.281916666664,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.19,
+          "goodUnitHoursHeld": 3758.3032499999968,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.2,
+          "goodUnitHoursHeld": 3751.871249999997,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.21,
+          "goodUnitHoursHeld": 3745.4765833333304,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.22,
+          "goodUnitHoursHeld": 3745.4765833333304,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.23,
+          "goodUnitHoursHeld": 3734.5139166666636,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.24,
+          "goodUnitHoursHeld": 3731.367249999997,
+          "escapedDefects": 0.13
+        },
+        {
+          "threshold": 0.25,
+          "goodUnitHoursHeld": 3730.1038249999974,
+          "escapedDefects": 0.1895
+        },
+        {
+          "threshold": 0.26,
+          "goodUnitHoursHeld": 3726.946491666664,
+          "escapedDefects": 0.1895
+        },
+        {
+          "threshold": 0.27,
+          "goodUnitHoursHeld": 3726.946491666664,
+          "escapedDefects": 0.1895
+        },
+        {
+          "threshold": 0.28,
+          "goodUnitHoursHeld": 3723.725158333331,
+          "escapedDefects": 0.1895
+        },
+        {
+          "threshold": 0.29,
+          "goodUnitHoursHeld": 3696.1395249999973,
+          "escapedDefects": 1.6275
+        },
+        {
+          "threshold": 0.3,
+          "goodUnitHoursHeld": 3643.308108333331,
+          "escapedDefects": 3.2505
+        }
+      ]
+    },
+    "curve": "The holding ranges do not overlap (ours 3643.3–4224.8, random 4562.6–4896.7), so neither curve has fewer escapes at the same holding. Least holding with zero escapes: ours 4128.3 at threshold 0.10, random 4687.2 at threshold 0.08.",
+    "operatingPoint": "Largest threshold where ours has ≤ 0.01 escaped defects per incident: 0.10. Ours holds 4128.3 good unit-hours and lets 0.0000 defects escape. Random at the same threshold holds 4641.4 good unit-hours and lets 0.3760 defects escape.",
+    "zeroEscape": {
+      "holdAll": {
+        "mean": 4169.717583333334,
+        "lo": 4034.3265000000015,
+        "hi": 4304.765500000001
+      },
+      "randomChecks": {
+        "mean": 4880.1869166666675,
+        "lo": 4750.485874999995,
+        "hi": 5015.044791666668
+      },
+      "ours": {
+        "mean": 4211.269583333327,
+        "lo": 4072.686041666668,
+        "hi": 4354.146708333328
+      }
+    },
+    "reductionVsHoldAll": {
+      "randomChecks": {
+        "mean": -17.038787858754063,
+        "lo": -18.804009565101257,
+        "hi": -15.388941916352529
+      },
+      "ours": {
+        "mean": -0.9965183293487236,
+        "lo": -2.3333093511357754,
+        "hi": 0.4341078156013895
+      }
+    },
+    "reductionVsRandom": {
+      "mean": 13.706797398453606,
+      "lo": 12.523324025949485,
+      "hi": 14.934535550696152
+    },
+    "diagnostics": {
+      "candidates": {
+        "n": 500,
+        "mean": 7.5,
+        "min": 5,
+        "max": 12
+      },
+      "sameChecks": {
+        "exact": 0,
+        "set": 9,
+        "n": 500
+      },
+      "slices": {
+        "byFault": [
+          {
+            "label": "toolWear",
+            "n": 167,
+            "goodUnitHoursHeld": {
+              "holdAll": 4712.71357285429,
+              "randomChecks": 5365.096806387229,
+              "ours": 4759.06886227545
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.590390647276863,
+              "randomChecks": 9.989544720083638,
+              "ours": 18.68358521053131
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 167,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 167
+              },
+              "ours": {
+                "mean": 31.962025316455698,
+                "decided": 79,
+                "notBeforeTruck": 88
+              }
+            },
+            "brier": 0.028841903414846447
+          },
+          {
+            "label": "material",
+            "n": 167,
+            "goodUnitHoursHeld": {
+              "holdAll": 3026.277569860279,
+              "randomChecks": 3807.5470309381258,
+              "ours": 3034.804515968063
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.050993251592054,
+              "randomChecks": 6.698982986408131,
+              "ours": 18.364936793080503
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 167,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 167
+              },
+              "ours": {
+                "mean": 28.724489795918366,
+                "decided": 98,
+                "notBeforeTruck": 69
+              }
+            },
+            "brier": 0.03924998990556419
+          },
+          {
+            "label": "machine",
+            "n": 166,
+            "goodUnitHoursHeld": {
+              "holdAll": 4773.778739959839,
+              "randomChecks": 5471.457454819277,
+              "ours": 4843.72251506024
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.660929432013763,
+              "randomChecks": 9.348345764008409,
+              "ours": 18.531746031746028
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 166,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 166
+              },
+              "ours": {
+                "mean": 28.128205128205128,
+                "decided": 78,
+                "notBeforeTruck": 88
+              }
+            },
+            "brier": 0.06339306190492443
+          }
+        ],
+        "byGap": [
+          {
+            "label": "0.1",
+            "n": 168,
+            "goodUnitHoursHeld": {
+              "holdAll": 3940.9578373015884,
+              "randomChecks": 4821.989583333334,
+              "ours": 4098.22767857143
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 20.659013605442176,
+              "randomChecks": 10.675547996976563,
+              "ours": 20.882464096749807
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 168,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 168
+              },
+              "ours": {
+                "mean": 28.46788990825688,
+                "decided": 109,
+                "notBeforeTruck": 59
+              }
+            },
+            "brier": 0.04240792914749936
+          },
+          {
+            "label": "0.3",
+            "n": 167,
+            "goodUnitHoursHeld": {
+              "holdAll": 4223.667415169659,
+              "randomChecks": 4862.006736526949,
+              "ours": 4245.775199600798
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 15.613772455089812,
+              "randomChecks": 9.208250166333993,
+              "ours": 18.291512213667897
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 167,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 167
+              },
+              "ours": {
+                "mean": 30.45,
+                "decided": 80,
+                "notBeforeTruck": 87
+              }
+            },
+            "brier": 0.040303033972047236
+          },
+          {
+            "label": "0.5",
+            "n": 165,
+            "goodUnitHoursHeld": {
+              "holdAll": 4348.0328282828295,
+              "randomChecks": 4957.84292929293,
+              "ours": 4291.442929292928
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 12.961279461279455,
+              "randomChecks": 6.106301106301103,
+              "ours": 16.36628186628186
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 165,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 165
+              },
+              "ours": {
+                "mean": 30.227272727272727,
+                "decided": 66,
+                "notBeforeTruck": 99
+              }
+            },
+            "brier": 0.04872397388251061
+          }
+        ],
+        "byMinutes": [
+          {
+            "label": "45 min",
+            "n": 32,
+            "goodUnitHoursHeld": {
+              "holdAll": 4192.559244791667,
+              "randomChecks": 4870.392578125,
+              "ours": 4156.100911458333
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.092509920634917,
+              "randomChecks": 8.611111111111112,
+              "ours": 19.015376984126984
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 32,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 32
+              },
+              "ours": {
+                "mean": 20.5,
+                "decided": 12,
+                "notBeforeTruck": 20
+              }
+            },
+            "brier": 0.04475525591980668
+          },
+          {
+            "label": "46 min",
+            "n": 32,
+            "goodUnitHoursHeld": {
+              "holdAll": 4103.115885416667,
+              "randomChecks": 4875.949218750001,
+              "ours": 4246.824218749999
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.89732142857143,
+              "randomChecks": 6.630704365079365,
+              "ours": 16.475694444444443
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 32,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 32
+              },
+              "ours": {
+                "mean": 27.833333333333332,
+                "decided": 12,
+                "notBeforeTruck": 20
+              }
+            },
+            "brier": 0.044261676458738665
+          },
+          {
+            "label": "47 min",
+            "n": 32,
+            "goodUnitHoursHeld": {
+              "holdAll": 4238.968098958333,
+              "randomChecks": 4964.634765625001,
+              "ours": 4312.343098958333
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.124751984126984,
+              "randomChecks": 8.222966269841269,
+              "ours": 17.743055555555557
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 32,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 32
+              },
+              "ours": {
+                "mean": 29.9,
+                "decided": 10,
+                "notBeforeTruck": 22
+              }
+            },
+            "brier": 0.03758940924679615
+          },
+          {
+            "label": "48 min",
+            "n": 32,
+            "goodUnitHoursHeld": {
+              "holdAll": 4108.108072916666,
+              "randomChecks": 4928.81640625,
+              "ours": 4173.649739583333
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.23015873015873,
+              "randomChecks": 6.119791666666668,
+              "ours": 17.6078869047619
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 32,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 32
+              },
+              "ours": {
+                "mean": 29.94736842105263,
+                "decided": 19,
+                "notBeforeTruck": 13
+              }
+            },
+            "brier": 0.042145651943404035
+          },
+          {
+            "label": "49 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4088.512096774194,
+              "randomChecks": 4828.038978494624,
+              "ours": 4159.006720430107
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 17.991551459293394,
+              "randomChecks": 9.738863287250384,
+              "ours": 19.816948284690216
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 29.5,
+                "decided": 18,
+                "notBeforeTruck": 13
+              }
+            },
+            "brier": 0.052210742857042705
+          },
+          {
+            "label": "50 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4165.190188172042,
+              "randomChecks": 4950.523521505376,
+              "ours": 4397.190188172042
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.40424987199181,
+              "randomChecks": 7.4551971326164885,
+              "ours": 15.078084997439834
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 27.125,
+                "decided": 16,
+                "notBeforeTruck": 15
+              }
+            },
+            "brier": 0.04922758700439018
+          },
+          {
+            "label": "51 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4297.551747311828,
+              "randomChecks": 4904.648521505377,
+              "ours": 4163.61626344086
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 14.155145929339477,
+              "randomChecks": 7.82642089093702,
+              "ours": 18.422939068100355
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 27.6875,
+                "decided": 16,
+                "notBeforeTruck": 15
+              }
+            },
+            "brier": 0.045617743648831865
+          },
+          {
+            "label": "52 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4333.338037634409,
+              "randomChecks": 4734.542338709678,
+              "ours": 4259.617607526882
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 13.934971838197646,
+              "randomChecks": 11.282642089093702,
+              "ours": 17.53584229390681
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 23.2,
+                "decided": 15,
+                "notBeforeTruck": 16
+              }
+            },
+            "brier": 0.05174548973994982
+          },
+          {
+            "label": "53 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4099.057123655914,
+              "randomChecks": 4852.0463709677415,
+              "ours": 4148.906586021505
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 17.877624167946752,
+              "randomChecks": 8.995135688684075,
+              "ours": 20.1984126984127
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 32.15384615384615,
+                "decided": 13,
+                "notBeforeTruck": 18
+              }
+            },
+            "brier": 0.034409017544045524
+          },
+          {
+            "label": "54 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4213.239247311828,
+              "randomChecks": 4889.153225806451,
+              "ours": 4321.239247311829
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 15.678443420378905,
+              "randomChecks": 9.489247311827958,
+              "ours": 17.057091653865847
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 32.2,
+                "decided": 15,
+                "notBeforeTruck": 16
+              }
+            },
+            "brier": 0.049570959752525776
+          },
+          {
+            "label": "55 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4097.864247311828,
+              "randomChecks": 4864.40188172043,
+              "ours": 4141.606182795698
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 16.990527393753197,
+              "randomChecks": 7.3822324628776235,
+              "ours": 19.322836661546337
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 30.23076923076923,
+                "decided": 13,
+                "notBeforeTruck": 18
+              }
+            },
+            "brier": 0.0342656784878578
+          },
+          {
+            "label": "56 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4238.146505376344,
+              "randomChecks": 5042.404569892474,
+              "ours": 4360.340053763441
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 15.601638504864308,
+              "randomChecks": 5.971582181259602,
+              "ours": 16.557859703020988
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 31.1,
+                "decided": 20,
+                "notBeforeTruck": 11
+              }
+            },
+            "brier": 0.0407130249794055
+          },
+          {
+            "label": "57 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4367.072580645161,
+              "randomChecks": 4990.470430107526,
+              "ours": 4267.717741935484
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 13.920890937019966,
+              "randomChecks": 7.588325652841782,
+              "ours": 18.234767025089603
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 28.789473684210527,
+                "decided": 19,
+                "notBeforeTruck": 12
+              }
+            },
+            "brier": 0.04677692604279339
+          },
+          {
+            "label": "58 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4011.6908602150543,
+              "randomChecks": 4679.3897849462355,
+              "ours": 3903.3467741935483
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 18.37173579109063,
+              "randomChecks": 12.19406041986687,
+              "ours": 23.47798259088582
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 35.388888888888886,
+                "decided": 18,
+                "notBeforeTruck": 13
+              }
+            },
+            "brier": 0.03367574031362468
+          },
+          {
+            "label": "59 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4110.461021505376,
+              "randomChecks": 4810.375,
+              "ours": 4212.095430107526
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 17.587045570916537,
+              "randomChecks": 10.819252432155661,
+              "ours": 19.083461341525858
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 29.157894736842106,
+                "decided": 19,
+                "notBeforeTruck": 12
+              }
+            },
+            "brier": 0.054942240866651414
+          },
+          {
+            "label": "60 min",
+            "n": 31,
+            "goodUnitHoursHeld": {
+              "holdAll": 4051.7715053763445,
+              "randomChecks": 4893.362903225807,
+              "ours": 4155.298387096775
+            },
+            "escapedDefects": {
+              "holdAll": 0,
+              "randomChecks": 0,
+              "ours": 0
+            },
+            "ordersOnTimePct": {
+              "holdAll": 19.092421915002557,
+              "randomChecks": 10.679723502304146,
+              "ours": 20.905017921146953
+            },
+            "minutesToDecide": {
+              "holdAll": {
+                "mean": 0,
+                "decided": 31,
+                "notBeforeTruck": 0
+              },
+              "randomChecks": {
+                "mean": null,
+                "decided": 0,
+                "notBeforeTruck": 31
+              },
+              "ours": {
+                "mean": 33.8,
+                "decided": 20,
+                "notBeforeTruck": 11
+              }
+            },
+            "brier": 0.03892648316695153
+          }
+        ]
+      },
+      "escapes": [],
+      "calibrationMid": {
+        "points": 1104,
+        "total": 3856,
+        "brier": 0.14952893394060088,
+        "bins": [
+          {
+            "pMean": 0.11961495735757594,
+            "freq": 0.008982035928143712,
+            "count": 334
+          },
+          {
+            "pMean": 0.32883168462192125,
+            "freq": 0.16932907348242812,
+            "count": 313
+          },
+          {
+            "pMean": 0.4840827453308771,
+            "freq": 0.03409090909090909,
+            "count": 88
+          },
+          {
+            "pMean": 0.6476891999937618,
+            "freq": 0.6323529411764706,
+            "count": 340
+          },
+          {
+            "pMean": 0.8783197002665957,
+            "freq": 0.8275862068965517,
+            "count": 29
+          }
+        ]
+      }
+    }
+  },
   "label": "Simulated plant"
 }

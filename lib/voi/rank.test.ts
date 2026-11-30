@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_ASSUMPTIONS } from "../assumptions";
+import { expectedLoss } from "./rank";
+import type { Posterior } from "../infer/posterior";
 import { demoComparison } from "../bench/metrics";
 import { bocpd } from "../changepoint/bocpd";
 import { traceabilityDebt } from "../debt/debt";
@@ -28,7 +30,7 @@ describe("ranking and the demo comparison", () => {
       nowIso: plant.incident.detectedAt,
     });
     expect(ranked[0].voiPerMin).toBeGreaterThan(0);
-    expect(ranked.slice(0, 3).map((a) => a.id)).toEqual(expect.arrayContaining(["test-S-L2"]));
+    expect(ranked.filter((action) => action.voiPerMin > 1e-9).map((action) => action.id)).toEqual(["fetch-Z-P9", "fetch-Z-R17"]);
     const test = ranked.find((a) => a.id === "test-S-L2");
     expect(test).toBeTruthy();
     const pass = test!.outcomes.find((o) => o.evidence.type === "test" && o.evidence.pass);
@@ -40,10 +42,28 @@ describe("ranking and the demo comparison", () => {
     expect(infer(plant, evidence, DEFAULT_ASSUMPTIONS, cp).orders.find((o) => o.orderId === "OEM-A")?.status).toBe("hold");
   });
 
+  it("holds an order above the exposure cap even when the escape cost is smaller", () => {
+    const order = {
+      orderId: "O",
+      customer: "OEM-A",
+      qty: 80,
+      p: 0.5,
+      expectedDefectives: 10,
+      status: "hold" as const,
+      dispatchAt: "",
+      sources: [],
+    };
+    const posterior = { logZ: 0, weights: [], states: [], hypotheses: [], orders: [order], latentMarginals: [] } as Posterior;
+    expect(expectedLoss(posterior, DEFAULT_ASSUMPTIONS).perOrder[0]?.choice).toBe("hold");
+    expect(expectedLoss(posterior, DEFAULT_ASSUMPTIONS).perOrder[0]?.loss).toBe(expectedLoss(posterior, DEFAULT_ASSUMPTIONS).perOrder[0]?.hold);
+    const clear = { ...order, p: 0.01, expectedDefectives: 1 };
+    expect(expectedLoss({ ...posterior, orders: [clear] }, DEFAULT_ASSUMPTIONS).perOrder[0]?.choice).toBe("ship");
+  });
+
   it("holds less with the model than with the lot-or-shift rule on the demo seed", () => {
     const comparison = demoComparison(DEFAULT_ASSUMPTIONS);
-    expect(comparison.baselineHeld).toBe(2650);
-    expect(comparison.oursHeld).toBe(1200);
+    expect(comparison.baselineHeld).toBe(2900);
+    expect(comparison.oursHeld).toBe(2000);
     expect(comparison.oursHeld).toBeLessThan(comparison.baselineHeld);
     expect(comparison.baseline.length).toBeGreaterThan(0);
     expect(comparison.ours.some((s) => s.tone === "exposed")).toBe(true);

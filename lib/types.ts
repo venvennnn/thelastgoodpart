@@ -198,6 +198,8 @@ export type ExposureStatus = "hold" | "undecided" | "clear";
 export interface Assumptions {
   holdCostPerUnitHour: number;
   escapeCostPerDefective: number;
+  /** Orders with exposure above this are held. The cost rule does not apply to them. */
+  maxShipExposure: number;
   truckMissPenalty: number;
   holdHours: number;
   thresholdHold: number;

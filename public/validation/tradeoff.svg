@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="28" font-family="ui-sans-serif, sans-serif" font-size="16" font-weight="600" fill="#1C1E21">Release threshold trade-off</text>
+<text x="40" y="48" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#5B616B">Good unit-hours held (x) against escaped defects (y). Thresholds 0.01 to 0.30.</text>
+<text x="50" y="74" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="600" fill="#1C1E21">Easy set</text>
+<rect x="50" y="80" width="430" height="320" fill="#FAFAF8" stroke="#E3E5E0"/>
+<path d="M70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.6,187.9 L70.8,214.0 L106.6,321.1 L126.5,400.0 L168.1,400.0 L171.5,400.0 L183.9,400.0 L216.5,400.0 L383.6,400.0 L480.0,400.0 L480.0,400.0" fill="none" stroke="#D98E04" stroke-width="2"/>
+<path d="M50.0,80.0 L53.0,160.3 L53.4,214.3 L53.4,214.3 L53.4,214.3 L53.4,214.3 L53.4,214.3 L53.4,214.3 L53.4,214.3 L54.5,214.3 L54.5,214.3 L54.5,214.3 L54.5,214.3 L54.5,214.3 L55.6,214.3 L56.8,214.3 L60.2,214.3 L61.3,214.3 L68.4,214.3 L80.9,214.3 L90.3,240.4 L123.5,321.1 L143.3,400.0 L151.2,400.0 L153.5,400.0 L165.8,400.0 L193.9,400.0 L340.0,400.0 L426.3,400.0 L426.3,400.0" fill="none" stroke="#E8590C" stroke-width="2"/>
+<text x="50" y="422" font-family="ui-sans-serif, sans-serif" font-size="11" fill="#5B616B">good unit-hours 3036–6233</text>
+<text x="360" y="96" font-family="ui-sans-serif, sans-serif" font-size="11" fill="#5B616B">escapes up to 15.22</text>
+<text x="510" y="74" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="600" fill="#1C1E21">Hard set</text>
+<rect x="510" y="80" width="430" height="320" fill="#FAFAF8" stroke="#E3E5E0"/>
+<path d="M825.4,312.8 L831.3,349.6 L832.4,363.0 L832.4,363.0 L832.4,363.0 L833.4,363.0 L833.4,363.0 L833.4,363.0 L834.5,363.0 L834.5,363.0 L834.5,363.0 L834.5,363.0 L834.5,363.0 L834.5,363.0 L834.5,363.0 L835.0,363.0 L836.6,363.0 L840.8,363.0 L842.4,363.0 L850.6,363.0 L852.4,363.0 L859.0,387.4 L868.1,400.0 L868.6,400.0 L872.0,400.0 L875.1,400.0 L880.3,400.0 L905.7,400.0 L934.3,400.0 L940.0,400.0" fill="none" stroke="#D98E04" stroke-width="2"/>
+<path d="M510.0,80.0 L528.1,239.8 L537.6,381.3 L538.7,381.3 L538.7,381.3 L539.8,381.3 L540.2,387.2 L541.3,387.2 L545.1,387.2 L545.1,387.2 L547.2,387.2 L549.5,387.2 L552.2,387.2 L555.2,387.2 L555.2,387.2 L557.7,387.2 L564.8,387.2 L573.3,387.2 L594.6,387.2 L647.0,387.2 L676.4,400.0 L683.6,400.0 L690.1,400.0 L690.1,400.0 L690.1,400.0 L690.7,400.0 L691.7,400.0 L694.4,400.0 L704.9,400.0 L709.5,400.0" fill="none" stroke="#E8590C" stroke-width="2"/>
+<text x="510" y="422" font-family="ui-sans-serif, sans-serif" font-size="11" fill="#5B616B">good unit-hours 3643–4897</text>
+<text x="820" y="96" font-family="ui-sans-serif, sans-serif" font-size="11" fill="#5B616B">escapes up to 3.25</text>
+<line x1="50" y1="440" x2="74" y2="440" stroke="#D98E04" stroke-width="3"/>
+<text x="80" y="444" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#1C1E21">Random checks</text>
+<line x1="190" y1="440" x2="214" y2="440" stroke="#E8590C" stroke-width="3"/>
+<text x="220" y="444" font-family="ui-sans-serif, sans-serif" font-size="12" fill="#1C1E21">Ours</text>
+</svg>
