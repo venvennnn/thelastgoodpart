@@ -18,6 +18,7 @@ describe("planner", () => {
     const plan = buildPlan(ctx, 3);
     const elapsed = performance.now() - started;
     const best = rankActions(ctx)[0];
+    expect(plan.root?.actionId).toBe(best.id);
     expect(plan.root?.title).toBe(best.title);
     expect(plan.expectedMinutes).toBeGreaterThan(0);
     expect(plan.spareMinutes).not.toBeNull();

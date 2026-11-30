@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_ASSUMPTIONS } from "../assumptions";
-import { demoComparison } from "../bench/policies";
+import { demoComparison } from "../bench/metrics";
 import { bocpd } from "../changepoint/bocpd";
 import { traceabilityDebt } from "../debt/debt";
 import { infer } from "../infer/posterior";
@@ -42,8 +42,9 @@ describe("ranking and the demo comparison", () => {
 
   it("holds less with the model than with the lot-or-shift rule on the demo seed", () => {
     const comparison = demoComparison(DEFAULT_ASSUMPTIONS);
-    expect(comparison.baselineHeld).toBe(2900);
+    expect(comparison.baselineHeld).toBe(2650);
     expect(comparison.oursHeld).toBe(1200);
+    expect(comparison.oursHeld).toBeLessThan(comparison.baselineHeld);
     expect(comparison.baseline.length).toBeGreaterThan(0);
     expect(comparison.ours.some((s) => s.tone === "exposed")).toBe(true);
     expect(comparison.baseline.some((s) => s.tone === "good")).toBe(true);

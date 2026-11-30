@@ -38,6 +38,17 @@ export function FloorScreen({ id }: { id: string }) {
         /* ignore a corrupt local benchmark */
       }
     }
+    fetch("/validation/benchmark.json")
+      .then(async (response) => {
+        if (!response.ok) return;
+        const body = (await response.json()) as { reliability?: CalibrationBin[]; results?: { ours?: { brier?: { mean?: number } } } };
+        if (Array.isArray(body.reliability) && typeof body.results?.ours?.brier?.mean === "number") {
+          setCalibration({ bins: body.reliability, brier: body.results.ours.brier.mean });
+        }
+      })
+      .catch(() => {
+        /* the offline benchmark has not been written */
+      });
     return () => clearInterval(timer);
   }, []);
 

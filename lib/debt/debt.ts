@@ -1,5 +1,5 @@
 import { bocpd } from "../changepoint/bocpd";
-import { evaluateIncident, type PolicyMetrics } from "../bench/policies";
+import { evaluateIncident, type PolicyMetrics } from "../bench/metrics";
 import { mulberry32 } from "../math";
 import type { Assumptions, PlantBundle } from "../types";
 

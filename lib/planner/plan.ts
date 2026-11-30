@@ -10,6 +10,7 @@ export interface PlanOutcome {
 }
 
 export interface PlanStep {
+  actionId: string;
   actionType: RankedAction["type"];
   title: string;
   detail: string;
@@ -67,6 +68,7 @@ function expand(ctx: RankContext, depth: number): PlanStep | null {
   const best = rankActions(ctx).find((action) => action.voiPerMin > 0);
   if (!best) return null;
   return {
+    actionId: best.id,
     actionType: best.type,
     title: best.title,
     detail: best.detail,
