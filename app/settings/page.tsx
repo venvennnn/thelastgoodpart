@@ -27,6 +27,8 @@ const FIELDS: { key: keyof Assumptions; label: string; step?: number }[] = [
   { key: "fetchMinutes", label: "Fetch duration (minutes)", step: 1 },
   { key: "askMinutes", label: "Ask duration (minutes)", step: 1 },
   { key: "bocpdRunLength", label: "Changepoint expected run length", step: 10 },
+  { key: "anomalyWatch", label: "Anomaly watch threshold", step: 0.05 },
+  { key: "anomalyDrift", label: "Anomaly drift threshold", step: 0.05 },
 ];
 
 export default function SettingsPage() {

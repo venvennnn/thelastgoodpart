@@ -41,6 +41,20 @@ test("shift A clears OEM-C and the copilot names pallet P6", async ({ page }, te
   await expect(page.getByText(/Pallet P6/)).toBeVisible();
 });
 
+test("v3 pages render from the live incident", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "desktop covers the new routes");
+  await page.goto("/mission/demo/agents");
+  await expect(page.getByRole("heading", { name: /You approve what ships/ })).toBeVisible();
+  await page.goto("/plant/early-warning");
+  await expect(page.getByRole("heading", { name: /Catch the drift/ })).toBeVisible();
+  await page.goto("/mission/demo/risk");
+  await expect(page.getByText("Model not trained yet").first()).toBeVisible();
+  await page.goto("/mission/demo/root-cause");
+  await expect(page.getByRole("heading", { name: /fastest way to be sure/ })).toBeVisible();
+  await page.goto("/mesh");
+  await expect(page.getByText("Verified")).toBeVisible();
+});
+
 test("lineage, records, closure, and settings render", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "desktop covers the sibling screens");
   await page.goto("/incident/demo/lineage");

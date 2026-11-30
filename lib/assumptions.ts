@@ -27,6 +27,8 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   fetchMinutes: 12,
   askMinutes: 5,
   bocpdRunLength: 800,
+  anomalyWatch: 0.3,
+  anomalyDrift: 0.6,
   weibullSource: "assumed",
 };
 
@@ -53,6 +55,8 @@ export const assumptionsSchema = z.object({
   fetchMinutes: num.positive(),
   askMinutes: num.positive(),
   bocpdRunLength: num.positive(),
+  anomalyWatch: num.gt(0).lt(1),
+  anomalyDrift: num.gt(0).lte(1),
   weibullSource: z.enum(["assumed", "validation"]),
 });
 

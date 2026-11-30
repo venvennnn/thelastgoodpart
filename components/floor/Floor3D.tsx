@@ -1,6 +1,6 @@
 "use client";
 
-import { Billboard, ContactShadows, Line, OrthographicCamera, Text } from "@react-three/drei";
+import { Billboard, ContactShadows, Line, MapControls, OrthographicCamera, Text } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group, Mesh, MeshStandardMaterial } from "three";
@@ -228,6 +228,7 @@ function Scene({ orders, focusId, onSelect, attract }: Props) {
       const sway = attract && !focus ? Math.sin(clock.elapsedTime * 0.18) * 0.08 : 0;
       group.current.rotation.y += (sway - group.current.rotation.y) * 0.04;
     }
+    if (!attract && !focus) return;
     const aim = focus ?? ([-0.35, 0.25, 0.15] as [number, number, number]);
     const home: [number, number, number] = focus
       ? [aim[0] + 11, 10, aim[2] + 11]
@@ -324,6 +325,21 @@ function Scene({ orders, focusId, onSelect, attract }: Props) {
       <Route points={pathC} color={c.glow} dashed={status("OEM-C") !== "clear"} width={4} />
       <Route points={pathD} color="#C3C8CF" width={3} />
       <Route points={pathE} color={e.glow} dashed width={3} />
+      <MapControls
+        makeDefault
+        enableRotate={false}
+        enabled={!attract && !focus}
+        minZoom={32}
+        maxZoom={84}
+        target={[-0.35, 0.2, 0.15]}
+        onChange={(event) => {
+          if (!event) return;
+          const controls = event.target as unknown as { target: { x: number; y: number; z: number } };
+          controls.target.x = Math.min(5, Math.max(-5, controls.target.x));
+          controls.target.z = Math.min(5, Math.max(-5, controls.target.z));
+          controls.target.y = 0.2;
+        }}
+      />
       <Pulses points={pathA} color={a.glow} />
       {status("OEM-B") !== "clear" && <Pulses points={pathB} color={b.glow} />}
       {status("OEM-C") !== "clear" && <Pulses points={pathC} color={c.glow} />}
