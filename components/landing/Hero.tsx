@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FloorStage } from "@/components/floor/FloorStage";
 import { formatDuration } from "@/lib/clock";
-import type { ExposureStatus } from "@/lib/types";
+import type { ExposureStatus, Plant } from "@/lib/types";
 
 export function Hero({
   orders,
+  plant,
   nextAction,
 }: {
   orders: { id: string; p: number; status: ExposureStatus }[];
+  plant: Plant;
   nextAction: string;
 }) {
   const [left, setLeft] = useState(145 * 60 * 1000);
@@ -34,7 +36,7 @@ export function Hero({
         </div>
       </div>
       <div className="relative min-w-0 flex-[999_1_620px]">
-        <FloorStage orders={orders} attract />
+        <FloorStage orders={orders} plant={plant} countdown={formatDuration(left)} attract />
         <div className="absolute bottom-[8%] right-[2%] flex flex-col gap-0.5 rounded-xl bg-ink px-4 py-3 text-white shadow-[0_10px_30px_rgba(22,24,29,0.18)]">
           <span className="text-[12px] text-[#B9BEC7]">Truck to OEM-A leaves in</span>
           <span className="font-mono text-[26px] font-semibold text-[#FF8A4C]">{formatDuration(left)}</span>
