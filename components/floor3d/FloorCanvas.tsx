@@ -204,6 +204,9 @@ function Rig({
       fitted.current = true;
       frameHome();
     }
+    if (fitted.current && gl.domElement.dataset.floorFrame !== "1") {
+      gl.domElement.dataset.floorFrame = "1";
+    }
     const now = performance.now();
     if (fly.current) {
       const u = smooth((now - fly.current.start) / FLY_MS);
