@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DEFAULT_ASSUMPTIONS } from "@/lib/assumptions";
-import { demoComparison } from "@/lib/bench/policies";
+import { demoComparison } from "@/lib/bench/metrics";
 import { createPlant, initialEvidence } from "@/lib/sim/plant";
 import { buildFloorModel } from "@/lib/view";
 import { Hero } from "@/components/landing/Hero";

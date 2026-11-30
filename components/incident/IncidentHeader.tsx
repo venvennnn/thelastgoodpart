@@ -48,7 +48,7 @@ export function IncidentHeader({ id, active }: { id: string; active: string }) {
               {link.label}
             </Link>
           ))}
-          <Link href="/benchmark" className="px-2 py-2.5 no-underline">Benchmark</Link>
+          <Link href="/benchmark" className={`px-2 py-2.5 no-underline ${active === "Benchmark" ? "font-semibold text-ink" : ""}`}>Benchmark</Link>
           <Link href="/validation" className="px-2 py-2.5 no-underline">Validation</Link>
           <Link href="/settings" className="px-2 py-2.5 no-underline">Settings</Link>
         </nav>
