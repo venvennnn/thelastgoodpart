@@ -27,6 +27,8 @@ export interface PolicyRun {
   checks: CheckStep[];
   decisions: PalletDecision[];
   exposures: { orderId: string; p: number }[];
+  /** When the policy committed ship or hold for every pallet. */
+  decidedAt: string;
   /** Top hypothesis probability on the failure evidence alone. Null when this policy did not infer. */
   initialTop: number | null;
 }
@@ -88,6 +90,19 @@ export function candidateActions(plant: Plant, evidence: EvidenceItem[], assumpt
     if (latent.askable) actions.push({ id: `ask-${latent.id}`, durationMin: assumptions.askMinutes });
   }
   return actions;
+}
+
+/** Minutes from `cursor` until the last order's truck leaves. */
+export function horizonMinutes(plant: Plant, cursor: number): number {
+  let latest = 0;
+  for (const order of plant.orders) latest = Math.max(latest, (Date.parse(order.dispatchAt) - cursor) / 60_000);
+  return Math.max(0, latest);
+}
+
+/** Candidate actions that finish before the last truck. */
+export function affordableActions(plant: Plant, evidence: EvidenceItem[], assumptions: Assumptions, cursor: number): CandidateAction[] {
+  const left = horizonMinutes(plant, cursor);
+  return candidateActions(plant, evidence, assumptions).filter((action) => action.durationMin <= left + 1e-9);
 }
 
 function sourceBatches(plant: Plant, pallet: Pallet): string[] {
@@ -154,13 +169,13 @@ export function holdAll(plant: Plant): PolicyRun {
     checks: [],
     decisions: decisionsFromRule(plant, (pallet) => sharesLotOrShift(plant, pallet), cursor),
     exposures: [],
+    decidedAt: plant.incident.detectedAt,
     initialTop: null,
   };
 }
 
 interface CheckedOptions {
   policy: PolicyId;
-  budget: number | null;
   next: (plant: Plant, evidence: EvidenceItem[], cursor: number, cache: RankContext["cache"], changepoint: ChangepointResult) => CandidateAction | null;
 }
 
@@ -172,12 +187,11 @@ function runChecked(plant: Plant, assumptions: Assumptions, reveal: Reveal, opti
   let posterior = infer(plant, evidence, assumptions, changepoint);
   const initialTop = topHypothesis(posterior);
   const checks: CheckStep[] = [];
-  const catalog = plant.samples.length + plant.latents.length * 2;
-  const limit = options.budget == null ? catalog : options.budget;
 
-  while (checks.length < limit) {
+  while (horizonMinutes(plant, cursor) > 0) {
     const action = options.next(plant, evidence, cursor, cache, changepoint);
     if (!action || checks.some((step) => step.actionId === action.id)) break;
+    if (action.durationMin > horizonMinutes(plant, cursor) + 1e-9) break;
     const at = new Date(cursor).toISOString();
     const outcome = reveal(action.id, at);
     if (!outcome) break;
@@ -196,6 +210,7 @@ function runChecked(plant: Plant, assumptions: Assumptions, reveal: Reveal, opti
       return !order || choice.get(order.id) !== "ship";
     }, cursor),
     exposures: posterior.orders.map((order) => ({ orderId: order.orderId, p: order.p })),
+    decidedAt: new Date(cursor).toISOString(),
     initialTop,
   };
 }
@@ -207,7 +222,6 @@ function runChecked(plant: Plant, assumptions: Assumptions, reveal: Reveal, opti
 export function ours(plant: Plant, assumptions: Assumptions, reveal: Reveal): PolicyRun {
   return runChecked(plant, assumptions, reveal, {
     policy: "ours",
-    budget: null,
     next: (current, evidence, cursor, cache, changepoint) => {
       const plan = buildPlan(contextAt(current, evidence, assumptions, changepoint, cursor, cache));
       if (!plan.root) return null;
@@ -217,15 +231,15 @@ export function ours(plant: Plant, assumptions: Assumptions, reveal: Reveal): Po
 }
 
 /**
- * The same number of checks `ours` used, drawn uniformly from the actions
- * still open, then the planner's hold-or-ship cost comparison.
+ * The same clock as `ours`: each check spends its duration, and the next
+ * check is drawn uniformly from the actions that still finish before the
+ * last truck. The hold-or-ship rule is the planner's cost comparison.
  */
-export function randomChecks(plant: Plant, assumptions: Assumptions, reveal: Reveal, count: number, rng: () => number): PolicyRun {
+export function randomChecks(plant: Plant, assumptions: Assumptions, reveal: Reveal, rng: () => number): PolicyRun {
   return runChecked(plant, assumptions, reveal, {
     policy: "randomChecks",
-    budget: count,
-    next: (current, evidence) => {
-      const pool = candidateActions(current, evidence, assumptions);
+    next: (current, evidence, cursor) => {
+      const pool = affordableActions(current, evidence, assumptions, cursor);
       if (pool.length === 0) return null;
       return pool[Math.floor(rng() * pool.length)] ?? null;
     },

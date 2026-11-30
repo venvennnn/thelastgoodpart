@@ -1,5 +1,3 @@
-import { bocpd } from "../changepoint/bocpd";
-import { infer } from "../infer/posterior";
 import { mulberry32 } from "../math";
 import { indexPlant, initialEvidence, createPlant, type FaultSpec } from "../sim/plant";
 import type { Assumptions, Batch, EvidenceItem, GroundTruth, Pallet, Plant, PlantBundle, Run } from "../types";
@@ -23,12 +21,11 @@ export const FAULTS: FaultSpec[] = [
 
 export const GAP_RATES = [0.1, 0.3, 0.5] as const;
 
-export const ISOLATE_AT = 0.95;
-
 export interface IncidentScore {
   policy: PolicyId;
   goodUnitHoursHeld: number;
-  checksToIsolate: number | null;
+  /** Minutes from detection until every pallet is ship-or-hold, or null when a truck left first. */
+  minutesToDecide: number | null;
   escapedDefects: number;
   ordersOnTimePct: number;
   brier: number | null;
@@ -58,17 +55,17 @@ export interface Interval {
   hi: number;
 }
 
-export interface ChecksSummary {
+export interface DecisionSummary {
   mean: number | null;
   lo: number | null;
   hi: number | null;
-  isolated: number;
-  notIsolated: number;
+  decided: number;
+  notBeforeTruck: number;
 }
 
 export interface PolicySummary {
   goodUnitHoursHeld: Interval;
-  checksToIsolate: ChecksSummary;
+  minutesToDecide: DecisionSummary;
   escapedDefects: Interval;
   ordersOnTimePct: Interval;
   brier: Interval | null;
@@ -80,6 +77,12 @@ export interface ReliabilityBin {
   count: number;
 }
 
+export interface TradeoffPoint {
+  threshold: number;
+  goodUnitHoursHeld: number;
+  escapedDefects: number;
+}
+
 export interface BenchmarkFile {
   generatedAt: string;
   nIncidents: number;
@@ -87,11 +90,26 @@ export interface BenchmarkFile {
   config: Record<string, unknown>;
   results: Record<PolicyId, PolicySummary>;
   reliability: ReliabilityBin[];
+  /** Reliability of ours on orders whose exposure is strictly between 0.05 and 0.95. */
+  reliabilityMid?: ReliabilityBin[];
+  brierMid?: number | null;
+  hard?: {
+    nIncidents: number;
+    results: Record<PolicyId, PolicySummary>;
+    tradeoff: { randomChecks: TradeoffPoint[]; ours: TradeoffPoint[] };
+    curve?: string;
+    operatingPoint?: string;
+    brierMid?: number | null;
+    reliabilityMid?: ReliabilityBin[];
+  };
+  tradeoff?: { randomChecks: TradeoffPoint[]; ours: TradeoffPoint[] };
+  curve?: string;
+  operatingPoint?: string;
   label: "Simulated plant";
 }
 
 /** One benchmark incident. Fault type and gap rate are fixed by the seed, not drawn again inside a policy. */
-export function benchmarkIncident(seed: number): PlantBundle {
+export function benchmarkIncident(seed: number, scenario: "standard" | "hard" = "standard"): PlantBundle {
   const index = seed - 1;
   const fault = FAULTS[index % FAULTS.length];
   const gap = GAP_RATES[Math.floor((index % (FAULTS.length * GAP_RATES.length)) / FAULTS.length)];
@@ -99,6 +117,7 @@ export function benchmarkIncident(seed: number): PlantBundle {
     fault,
     gapRates: { reworkParent: gap, packingList: gap, toolNoteOnly: gap },
     simulateDefects: true,
+    scenario,
   });
 }
 
@@ -165,21 +184,14 @@ function unitSplit(plant: Plant, truth: GroundTruth, pallet: Pallet): { qty: num
   return { qty, defective, good: Math.max(0, qty - defective), exposed };
 }
 
-function checksToIsolate(run: PolicyRun, plant: Plant, assumptions: Assumptions): number | null {
-  let top = run.initialTop;
-  if (top == null) {
-    const changepoint = bocpd(
-      plant.gauges.map((gauge) => ({ t: gauge.t, value: gauge.deviationMm })),
-      assumptions.bocpdRunLength,
-    );
-    const posterior = infer(plant, initialEvidence(plant), assumptions, changepoint);
-    top = posterior.hypotheses.reduce((max, hypothesis) => Math.max(max, hypothesis.probability), 0);
+function minutesToDecide(plant: Plant, run: PolicyRun): number | null {
+  const detected = Date.parse(plant.incident.detectedAt);
+  const decided = Date.parse(run.decidedAt);
+  for (const pallet of plant.pallets) {
+    const order = plant.orders.find((item) => item.palletIds.includes(pallet.id));
+    if (!order || decided > Date.parse(order.dispatchAt)) return null;
   }
-  if (top >= ISOLATE_AT) return 0;
-  for (let i = 0; i < run.checks.length; i++) {
-    if (run.checks[i].topHypothesis >= ISOLATE_AT) return i + 1;
-  }
-  return null;
+  return (decided - detected) / 60_000;
 }
 
 function orderDefective(plant: Plant, truth: GroundTruth, orderId: string): boolean {
@@ -240,7 +252,7 @@ export function scoreIncident(bundle: PlantBundle, assumptions: Assumptions, run
   return {
     policy: run.policy,
     goodUnitHoursHeld,
-    checksToIsolate: checksToIsolate(run, bundle.plant, assumptions),
+    minutesToDecide: minutesToDecide(bundle.plant, run),
     escapedDefects,
     ordersOnTimePct: bundle.plant.orders.length ? (100 * onTimeOrders) / bundle.plant.orders.length : 0,
     brier,
@@ -291,14 +303,13 @@ export interface PairedScores {
   runs: Record<PolicyId, PolicyRun>;
 }
 
-/** Same plant, three policies. `ours` runs first so random can match its check count. */
+/** Same plant and the same clock. Random spends the minutes until dispatch; it does not copy our check list. */
 export function runPolicies(bundle: PlantBundle, assumptions: Assumptions, seed: number): PairedScores {
   const oursRun = ours(bundle.plant, assumptions, makeReveal(bundle.plant, bundle.groundTruth, assumptions, mulberry32(seed + 100_003)));
   const randomRun = randomChecks(
     bundle.plant,
     assumptions,
     makeReveal(bundle.plant, bundle.groundTruth, assumptions, mulberry32(seed + 200_003)),
-    oursRun.checks.length,
     mulberry32(seed + 300_003),
   );
   const holdRun = holdAll(bundle.plant);
@@ -317,13 +328,7 @@ export function runPolicies(bundle: PlantBundle, assumptions: Assumptions, seed:
 
 export function evaluateIncident(bundle: PlantBundle, assumptions: Assumptions, rng: () => number): Record<"holdAll" | "random" | "ours", PolicyMetrics> {
   const oursRun = ours(bundle.plant, assumptions, makeReveal(bundle.plant, bundle.groundTruth, assumptions, rng));
-  const randomRun = randomChecks(
-    bundle.plant,
-    assumptions,
-    makeReveal(bundle.plant, bundle.groundTruth, assumptions, rng),
-    oursRun.checks.length,
-    rng,
-  );
+  const randomRun = randomChecks(bundle.plant, assumptions, makeReveal(bundle.plant, bundle.groundTruth, assumptions, rng), rng);
   const named = {
     holdAll: scoreIncident(bundle, assumptions, holdAll(bundle.plant)),
     random: scoreIncident(bundle, assumptions, randomRun),
@@ -411,12 +416,31 @@ export function bootstrapInterval(values: number[], rng: () => number, samples =
   };
 }
 
-export function summariseChecks(values: (number | null)[], rng: () => number): ChecksSummary {
-  const isolated = values.filter((value): value is number => value != null);
-  const notIsolated = values.length - isolated.length;
-  if (isolated.length === 0) return { mean: null, lo: null, hi: null, isolated: 0, notIsolated };
-  const interval = bootstrapInterval(isolated, rng);
-  return { ...interval, isolated: isolated.length, notIsolated };
+export function summariseChecks(values: (number | null)[], rng: () => number): DecisionSummary {
+  const decided = values.filter((value): value is number => value != null);
+  const notBeforeTruck = values.length - decided.length;
+  if (decided.length === 0) return { mean: null, lo: null, hi: null, decided: 0, notBeforeTruck };
+  const interval = bootstrapInterval(decided, rng);
+  return { ...interval, decided: decided.length, notBeforeTruck };
+}
+
+/** Rescore a finished run as if an order ships only when its exposure is below `threshold` and the truck has not left. */
+export function scoreAtThreshold(bundle: PlantBundle, assumptions: Assumptions, run: PolicyRun, threshold: number): { goodUnitHoursHeld: number; escapedDefects: number } {
+  const decided = Date.parse(run.decidedAt);
+  const decisions = bundle.plant.pallets.map((pallet) => {
+    const order = bundle.plant.orders.find((item) => item.palletIds.includes(pallet.id));
+    const exposure = order ? run.exposures.find((item) => item.orderId === order.id) : undefined;
+    const truck = order ? Date.parse(order.dispatchAt) : Number.POSITIVE_INFINITY;
+    const ship = (exposure?.p ?? 1) < threshold && decided <= truck;
+    return {
+      palletId: pallet.id,
+      orderId: order?.id ?? "",
+      ship,
+      releasedAt: ship ? run.decidedAt : null,
+    };
+  });
+  const scored = scoreIncident(bundle, assumptions, { ...run, decisions });
+  return { goodUnitHoursHeld: scored.goodUnitHoursHeld, escapedDefects: scored.escapedDefects };
 }
 
 export function reliabilityBins(points: { p: number; y: number }[], binCount = 5): ReliabilityBin[] {
@@ -441,9 +465,11 @@ export function benchmarkConfig(assumptions: Assumptions = DEFAULT_ASSUMPTIONS):
     gapRates: [...GAP_RATES],
     gapFields: ["reworkParent", "packingList", "toolNoteOnly"],
     assignment: "seed s uses faultTypes[(s-1) % 3] and gapRates[floor(((s-1) % 9) / 3)]",
-    isolateAt: ISOLATE_AT,
     planner: "lib/planner buildPlan, re-ranked after each realised outcome",
+    clock: "a check is affordable only when its duration finishes before the last truck",
+    random: "uniform among affordable checks until none remain",
     holdShip: "expectedLoss: hold when hold cost <= expected escape cost",
+    minutesToDecide: "minutes from detection until every pallet is ship-or-hold, else not decided before the truck",
     bootstrapSamples: 1000,
     assumptions,
   };

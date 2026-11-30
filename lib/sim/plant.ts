@@ -42,6 +42,11 @@ export interface PlantConfig {
   fault?: FaultSpec;
   /** When false, skip Bernoulli draws (inference tests do not need them). */
   simulateDefects?: boolean;
+  /**
+   * `hard` builds a larger dispatch with a short clock. The demo path
+   * leaves this unset and keeps the fixed nine-pallet skeleton.
+   */
+  scenario?: "standard" | "hard";
 }
 
 const DEFAULT_GAPS: GapRates = { reworkParent: 1, packingList: 1, toolNoteOnly: 1 };
@@ -443,7 +448,161 @@ function pickFault(rng: () => number): FaultSpec {
   return options[Math.floor(rng() * options.length)];
 }
 
+/**
+ * A larger plant on the same lines and fault model. Pallet count is 10–20.
+ * Up to four links stay uncertain (two rework parents, two packing lists),
+ * drawn with the gap rate and capped so the posterior stays enumerable.
+ * Every order leaves 45–90 minutes after the defect is found.
+ */
+function buildHard(seed: number, rng: () => number, rates: { rework: number; packing: number }): Built {
+  const base = buildSkeleton({ reworkMissing: false, packingMissing: false });
+  const nPallets = 10 + ((seed - 1) % 11);
+  const extraSources: { runId: string; produced: string }[] = [
+    { runId: "RN-T14", produced: "13:10" },
+    { runId: "RN-L2", produced: "10:00" },
+    { runId: "RN-100", produced: "08:10" },
+    { runId: "RN-PRE", produced: "09:30" },
+    { runId: "RN-D", produced: "08:50" },
+    { runId: "RN-E", produced: "10:10" },
+  ];
+  const extraBatches: Batch[] = extraSources.map((source, index) => ({
+    id: `HB-${index}`,
+    runId: source.runId,
+    qty: 160,
+    producedAt: iso(source.produced),
+  }));
+  const batches = [...base.batches, ...extraBatches];
+  const pallets: Pallet[] = [];
+  for (let index = 0; index < nPallets; index++) {
+    const batch = extraBatches[index % extraBatches.length];
+    pallets.push({
+      id: `H${index + 1}`,
+      contents: [{ sourceId: batch.id, qty: 80 }],
+      packedAt: iso("14:15"),
+    });
+  }
+
+  const reworks: Rework[] = [];
+  const candidates: { kind: "rework" | "packing"; slot: number }[] = [
+    { kind: "rework", slot: 0 },
+    { kind: "packing", slot: 1 },
+    { kind: "rework", slot: 2 },
+    { kind: "packing", slot: 3 },
+    { kind: "rework", slot: 4 },
+    { kind: "packing", slot: 5 },
+  ];
+  const opened = candidates.filter((candidate) => rng() < (candidate.kind === "rework" ? rates.rework : rates.packing)).slice(0, 4);
+  opened.forEach((candidate, index) => {
+    const affected = extraBatches[0];
+    const cleanPool = [extraBatches[2], extraBatches[4], extraBatches[5]];
+    const clean = cleanPool[index % cleanPool.length];
+    const pallet = pallets[candidate.slot % pallets.length];
+    if (candidate.kind === "rework") {
+      const id = `RH-${index + 1}`;
+      reworks.push({
+        id,
+        qty: 40,
+        parentBatchId: null,
+        parentCandidates: [
+          { batchId: affected.id, weight: 0.45 },
+          { batchId: clean.id, weight: 0.55 },
+        ],
+      });
+      pallet.contents = [
+        { sourceId: id, qty: 40 },
+        { sourceId: clean.id, qty: 40 },
+      ];
+    } else {
+      pallet.contents = [];
+      pallet.packingListMissing = true;
+      pallet.contentCandidates = [
+        { sourceId: affected.id, qty: 80, weight: 0.55 },
+        { sourceId: clean.id, qty: 80, weight: 0.45 },
+      ];
+    }
+  });
+
+  const orderCount = Math.max(2, Math.ceil(pallets.length / 2));
+  const earliest = 45 + ((seed - 1) % 16);
+  const latest = Math.min(90, earliest + 30);
+  const orders: Order[] = [];
+  for (let index = 0; index < orderCount; index++) {
+    const members = pallets.filter((_, palletIndex) => palletIndex % orderCount === index);
+    const minutes = earliest + Math.round(((latest - earliest) * index) / Math.max(1, orderCount - 1));
+    const clamped = Math.min(90, Math.max(45, minutes));
+    orders.push({
+      id: `ORD-${index + 1}`,
+      customer: `OEM-${String.fromCharCode(65 + (index % 26))}`,
+      palletIds: members.map((pallet) => pallet.id),
+      qty: members.reduce((sum, pallet) => sum + (pallet.contents.reduce((qty, content) => qty + content.qty, 0) || pallet.contentCandidates?.[0]?.qty || 0), 0),
+      dispatchAt: new Date(Date.parse(base.detectedAt) + clamped * 60_000).toISOString(),
+    });
+  }
+
+  const samples: RetainedSample[] = [
+    ...base.samples,
+    { id: "S-H1", batchId: "HB-0", label: "Retained shaft from HB-0", detail: "One shaft from HB-0." },
+    { id: "S-H2", batchId: "HB-2", label: "Retained shaft from HB-2", detail: "One shaft from HB-2." },
+    { id: "S-H3", batchId: "HB-1", label: "Retained shaft from HB-1", detail: "One shaft from HB-1." },
+  ];
+
+  return {
+    ...base,
+    batches,
+    reworks,
+    pallets,
+    orders,
+    samples,
+    reworkId: reworks[0]?.id ?? base.reworkId,
+    missingPalletId: pallets.find((pallet) => pallet.packingListMissing)?.id ?? base.missingPalletId,
+  };
+}
+
+function hardLatents(built: Built): LatentSpec[] {
+  const latents: LatentSpec[] = [];
+  for (const rework of built.reworks) {
+    if (rework.parentBatchId || !rework.parentCandidates?.length) continue;
+    latents.push({
+      id: `Z-${rework.id}`,
+      kind: "reworkParent",
+      label: `Parent of rework ${rework.id}`,
+      askable: true,
+      askWho: "Line 1 supervisor",
+      recordId: `REC-${rework.id}`,
+      subjectId: rework.id,
+      options: rework.parentCandidates.map((candidate, index) => ({
+        id: `parent-${index}`,
+        label: candidate.batchId,
+        batchId: candidate.batchId,
+        qty: rework.qty,
+        prior: candidate.weight,
+      })),
+    });
+  }
+  for (const pallet of built.pallets) {
+    if (!pallet.packingListMissing || !pallet.contentCandidates?.length) continue;
+    latents.push({
+      id: `Z-${pallet.id}`,
+      kind: "palletContents",
+      label: `Contents of pallet ${pallet.id}`,
+      askable: false,
+      askWho: "Dispatch clerk",
+      recordId: `REC-${pallet.id}`,
+      subjectId: pallet.id,
+      options: pallet.contentCandidates.map((candidate, index) => ({
+        id: index === 0 ? "first" : "second",
+        label: candidate.sourceId,
+        batchId: candidate.sourceId,
+        qty: candidate.qty,
+        prior: candidate.weight,
+      })),
+    });
+  }
+  return latents;
+}
+
 export function createPlant(seed: number, config: PlantConfig = {}): PlantBundle {
+  if (config.scenario === "hard") return createHardPlant(seed, config);
   const rng = mulberry32(seed);
   const canonical = seed === DEMO_SEED && !config.fault && !config.gapRates;
   const gaps: GapRates = { ...DEFAULT_GAPS, ...config.gapRates };
@@ -536,6 +695,111 @@ export function createPlant(seed: number, config: PlantConfig = {}): PlantBundle
   };
 
   return { plant, groundTruth };
+}
+
+function createHardPlant(seed: number, config: PlantConfig): PlantBundle {
+  const rng = mulberry32(seed);
+  const gaps: GapRates = { ...DEFAULT_GAPS, ...config.gapRates };
+  const fault: FaultSpec = config.fault ?? pickFault(rng);
+  const theta = config.theta ?? 0.8;
+  const epsilon = config.epsilon ?? 1e-6;
+  const built = buildHard(seed, rng, { rework: gaps.reworkParent, packing: gaps.packingList });
+  const latents = hardLatents(built);
+  const records: SourceRecord[] = [
+    {
+      id: "REC-ERP",
+      kind: "erp",
+      format: "csv",
+      title: "ERP batch and pallet export",
+      snippet: "Hard scenario. Recorded links are on the plant; open latents are listed separately.",
+      extractedLinks: [],
+    },
+  ];
+  const runById = new Map(built.runs.map((run) => [run.id, run]));
+  const plant: Plant = {
+    seed,
+    lots: built.lots,
+    machines: built.machines,
+    tools: built.tools,
+    runs: built.runs,
+    batches: built.batches,
+    reworks: built.reworks,
+    pallets: built.pallets,
+    orders: built.orders,
+    gauges: [],
+    inspections: [
+      {
+        id: "INSP-OS22",
+        batchId: built.failedBatchId,
+        t: built.detectedAt,
+        pass: false,
+        deviationMm: 0.019,
+        partNumber: "OS-22",
+      },
+    ],
+    records,
+    latents,
+    samples: built.samples,
+    incident: {
+      displayId: `INC-H${String(seed).padStart(4, "0")}`,
+      partNumber: "OS-22",
+      defect: "bore oversize",
+      detectedAt: built.detectedAt,
+      station: "Line 1 CMM",
+      failedBatchId: built.failedBatchId,
+      failedInspectionId: "INSP-OS22",
+      uslMm: 0.015,
+    },
+  };
+  plant.gauges = generateGauge(plant, fault, rng);
+
+  const defectiveByBatch: Record<string, number> = {};
+  for (const batch of plant.batches) {
+    const run = runById.get(batch.runId);
+    if (!run) continue;
+    const rate = batchAffected(batch, run, fault) ? theta : epsilon;
+    let defects = 0;
+    if (config.simulateDefects !== false) {
+      for (let unit = 0; unit < batch.qty; unit++) if (rng() < rate) defects += 1;
+    }
+    defectiveByBatch[batch.id] = defects;
+  }
+
+  const latentTruth: Record<string, string> = {};
+  for (const latent of latents) {
+    let draw = rng();
+    let chosen = latent.options[latent.options.length - 1]?.id ?? "";
+    for (const option of latent.options) {
+      draw -= option.prior;
+      if (draw <= 0) {
+        chosen = option.id;
+        break;
+      }
+    }
+    latentTruth[latent.id] = chosen;
+  }
+
+  const sampleDefective: Record<string, boolean> = {};
+  for (const sample of plant.samples) {
+    const batch = plant.batches.find((item) => item.id === sample.batchId);
+    const run = batch ? runById.get(batch.runId) : undefined;
+    const rate = batch && run && batchAffected(batch, run, fault) ? theta : epsilon;
+    sampleDefective[sample.id] = config.simulateDefects === false ? false : rng() < rate;
+  }
+
+  return {
+    plant,
+    groundTruth: {
+      faultType: fault.type,
+      targetId: fault.target,
+      startTime: fault.startTime,
+      theta,
+      epsilon,
+      defectiveByBatch,
+      latentTruth,
+      sampleDefective,
+    },
+  };
 }
 
 export function initialEvidence(plant: Plant): EvidenceItem[] {

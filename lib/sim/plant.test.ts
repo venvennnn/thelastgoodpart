@@ -26,4 +26,25 @@ describe("simulator", () => {
     expect(JSON.stringify(plant)).not.toContain("latentTruth");
     expect(JSON.stringify(plant)).not.toContain("defectiveByBatch");
   });
+
+  it("builds a larger plant with a short clock when asked", () => {
+    const fault = { type: "toolWear" as const, target: "T-14", startTime: "2026-03-18T11:40:00.000Z" };
+    const gapRates = { reworkParent: 0.5, packingList: 0.5, toolNoteOnly: 0.5 };
+    for (const seed of [1, 11, 12]) {
+      const { plant, groundTruth } = createPlant(seed, { scenario: "hard", fault, gapRates, simulateDefects: true });
+      expect(plant.pallets.length).toBeGreaterThanOrEqual(10);
+      expect(plant.pallets.length).toBeLessThanOrEqual(20);
+      expect(plant.latents.length).toBeLessThanOrEqual(4);
+      const detected = Date.parse(plant.incident.detectedAt);
+      for (const order of plant.orders) {
+        const minutes = (Date.parse(order.dispatchAt) - detected) / 60_000;
+        expect(minutes).toBeGreaterThanOrEqual(45);
+        expect(minutes).toBeLessThanOrEqual(90);
+      }
+      const again = createPlant(seed, { scenario: "hard", fault, gapRates, simulateDefects: true });
+      expect(again.plant.pallets.map((pallet) => pallet.id)).toEqual(plant.pallets.map((pallet) => pallet.id));
+      expect(again.groundTruth.defectiveByBatch).toEqual(groundTruth.defectiveByBatch);
+    }
+    expect(createPlant(2036).plant.pallets.map((pallet) => pallet.id)).toEqual(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9"]);
+  });
 });

@@ -25,6 +25,7 @@ describe("benchmark policies", () => {
       checks: [],
       initialTop: null,
       exposures: [],
+      decidedAt: bundle.plant.incident.detectedAt,
       decisions: bundle.plant.pallets.map((pallet) => ({
         palletId: pallet.id,
         orderId: bundle.plant.orders.find((order) => order.palletIds.includes(pallet.id))?.id ?? "",
@@ -46,6 +47,18 @@ describe("benchmark policies", () => {
     expect(twice.runs.ours.checks.map((step) => step.actionId)).toEqual(once.runs.ours.checks.map((step) => step.actionId));
     expect(twice.runs.randomChecks.checks.map((step) => step.actionId)).toEqual(once.runs.randomChecks.checks.map((step) => step.actionId));
     expect(twice.runs.holdAll.checks).toEqual([]);
-    expect(twice.runs.randomChecks.checks).toHaveLength(once.runs.ours.checks.length);
+    const plant = benchmarkIncident(seed).plant;
+    const lastTruck = Math.max(...plant.orders.map((order) => Date.parse(order.dispatchAt)));
+    const spent = twice.runs.randomChecks.checks.reduce((sum, step) => sum + durationMin(step.actionId), 0);
+    const horizon = (lastTruck - Date.parse(plant.incident.detectedAt)) / 60_000;
+    expect(spent).toBeLessThanOrEqual(horizon + 1e-6);
+    expect(Date.parse(twice.runs.randomChecks.decidedAt)).toBeLessThanOrEqual(lastTruck);
+    expect(twice.runs.holdAll.decidedAt).toBe(plant.incident.detectedAt);
   }, 60_000);
 });
+
+function durationMin(actionId: string): number {
+  if (actionId.startsWith("test-")) return DEFAULT_ASSUMPTIONS.testMinutes;
+  if (actionId.startsWith("fetch-")) return DEFAULT_ASSUMPTIONS.fetchMinutes;
+  return DEFAULT_ASSUMPTIONS.askMinutes;
+}
