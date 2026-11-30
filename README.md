@@ -16,6 +16,8 @@ Build 2036 · Frontier 04, Manufacturing Renaissance. The factory in the demo is
 
 Reset scenario puts the incident back to the failed part only.
 
+The same incident also has an agent team (`/mission/demo/agents`), early warning (`/plant/early-warning`), a risk map that stays empty until a GNN file exists (`/mission/demo/risk`), a causal plan (`/mission/demo/root-cause`), and a simulated five-company mesh with a real Ed25519 check (`/mesh`). Drag the floor to pan and scroll to zoom. The validation scripts in `/ml/validation` stop if their dataset is missing.
+
 ## Honesty
 
 - Numbers on screen are the simulator, the inference engine, or JSON from `/notebooks`. Missing benchmark output is labelled `[from benchmark run]`.

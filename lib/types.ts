@@ -217,5 +217,9 @@ export interface Assumptions {
   askMinutes: number;
   /** BOCPD expected run length, in observations. Hazard is 1 / this. */
   bocpdRunLength: number;
+  /** Anomaly score at or above this is Watch. Demo threshold. */
+  anomalyWatch: number;
+  /** Anomaly score at or above this is Drift. Demo threshold. */
+  anomalyDrift: number;
   weibullSource: "assumed" | "validation";
 }

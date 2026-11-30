@@ -62,6 +62,29 @@ export interface RankContext {
   /** Minutes remaining until each order's truck leaves. */
   minutesLeft: (orderId: string) => number;
   nowIso?: string;
+  /** Optional inference memo, shared across planner steps. */
+  cache?: Map<string, Posterior>;
+}
+
+export function evidenceKey(items: EvidenceItem[]): string {
+  return items
+    .map((item) => {
+      const copy = { ...item } as Record<string, unknown>;
+      delete copy.id;
+      delete copy.at;
+      delete copy.rawText;
+      return JSON.stringify(copy);
+    })
+    .join("|");
+}
+
+function cachedInfer(ctx: RankContext, evidence: EvidenceItem[]): Posterior {
+  const key = evidenceKey(evidence);
+  const hit = ctx.cache?.get(key);
+  if (hit) return hit;
+  const posterior = infer(ctx.plant, evidence, ctx.assumptions, ctx.changepoint);
+  ctx.cache?.set(key, posterior);
+  return posterior;
 }
 
 let evidenceSeq = 1;
@@ -74,11 +97,12 @@ function stamp(partial: { type: EvidenceItem["type"]; at?: string } & Record<str
 export function rankActions(ctx: RankContext, posterior?: Posterior): RankedAction[] {
   const { plant, evidence, assumptions, changepoint } = ctx;
   const nowIso = ctx.nowIso ?? new Date().toISOString();
-  const current = posterior ?? infer(plant, evidence, assumptions, changepoint);
+  const current = posterior ?? cachedInfer(ctx, evidence);
   const currentLoss = lossByOrder(current, assumptions);
   const actions: RankedAction[] = [];
 
   for (const sample of plant.samples) {
+    if (evidence.some((item) => item.type === "test" && item.sampleId === sample.id)) continue;
     const batch = plant.batches.find((b) => b.id === sample.batchId);
     if (!batch) continue;
     let pPass = 0;
@@ -105,6 +129,7 @@ export function rankActions(ctx: RankContext, posterior?: Posterior): RankedActi
   }
 
   for (const latent of plant.latents) {
+    if (evidence.some((item) => (item.type === "answer" || item.type === "record") && item.latentId === latent.id)) continue;
     const recordOutcomes = latent.options.map((option) => {
       const probability = current.latentMarginals.find((l) => l.latentId === latent.id)?.options.find((o) => o.id === option.id)?.probability ?? option.prior;
       return {
@@ -159,7 +184,7 @@ function scoreAction(
   },
 ): RankedAction {
   const evaluated = draft.outcomes.map((outcome) => {
-    const posterior = infer(ctx.plant, [...ctx.evidence, outcome.evidence], ctx.assumptions, ctx.changepoint);
+    const posterior = cachedInfer(ctx, [...ctx.evidence, outcome.evidence]);
     const statuses: Record<string, ExposureStatus> = {};
     const exposures: Record<string, number> = {};
     for (const order of posterior.orders) {
