@@ -161,16 +161,24 @@ export function conservativeHoldQty(plant: Plant): number {
   return plant.pallets.reduce((sum, pallet) => (sharesLotOrShift(plant, pallet) ? sum + palletQty(pallet) : sum), 0);
 }
 
-/** Hold every pallet that shares the failed part's lot or shift. No checks. */
-export function holdAll(plant: Plant): PolicyRun {
+/** Hold every pallet that shares the failed part's lot or shift. No checks. Exposure above the ship cap is held too. */
+export function holdAll(plant: Plant, assumptions: Assumptions): PolicyRun {
   const cursor = Date.parse(plant.incident.detectedAt);
+  const changepoint = changepointOf(plant, assumptions);
+  const posterior = infer(plant, initialEvidence(plant), assumptions, changepoint);
+  const exposure = new Map(posterior.orders.map((order) => [order.orderId, order.p]));
   return {
     policy: "holdAll",
     checks: [],
-    decisions: decisionsFromRule(plant, (pallet) => sharesLotOrShift(plant, pallet), cursor),
-    exposures: [],
+    decisions: decisionsFromRule(plant, (pallet) => {
+      const order = plant.orders.find((item) => item.palletIds.includes(pallet.id));
+      const p = order ? (exposure.get(order.id) ?? 1) : 1;
+      if (p > assumptions.maxShipExposure) return true;
+      return sharesLotOrShift(plant, pallet);
+    }, cursor),
+    exposures: posterior.orders.map((order) => ({ orderId: order.orderId, p: order.p })),
     decidedAt: plant.incident.detectedAt,
-    initialTop: null,
+    initialTop: topHypothesis(posterior),
   };
 }
 

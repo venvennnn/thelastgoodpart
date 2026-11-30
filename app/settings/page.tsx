@@ -8,7 +8,8 @@ import { Mark } from "@/components/ui/Mark";
 
 const FIELDS: { key: keyof Assumptions; label: string; step?: number }[] = [
   { key: "holdCostPerUnitHour", label: "Holding cost per shaft-hour", step: 0.1 },
-  { key: "escapeCostPerDefective", label: "Escape cost per defective shaft", step: 1 },
+  { key: "escapeCostPerDefective", label: "Escape cost per defective unit", step: 1 },
+  { key: "maxShipExposure", label: "no knowingly nonconforming shipments", step: 0.01 },
   { key: "truckMissPenalty", label: "Truck-miss penalty per order", step: 100 },
   { key: "holdHours", label: "Hours a hold is assumed to last", step: 1 },
   { key: "thresholdHold", label: "Hold if exposure ≥", step: 0.01 },

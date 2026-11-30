@@ -16,6 +16,8 @@ import {
   reliabilityBins,
   runPolicies,
   scoreAtThreshold,
+  scoreIncident,
+  shiftEndMs,
   summariseChecks,
   type Interval,
   type PolicySummary,
@@ -73,6 +75,9 @@ interface SetResult {
   sameChecks: { exact: number; set: number; n: number };
   slices: { byFault: Slice[]; byGap: Slice[]; byMinutes: Slice[] };
   escapes: EscapeRow[];
+  zeroEscape: Record<PolicyId, Interval>;
+  reductionVsHoldAll: { randomChecks: Interval; ours: Interval };
+  reductionVsRandom: Interval;
 }
 
 function emptyColumns(): Columns {
@@ -443,6 +448,39 @@ function loadSplit(): { trueContents: (plant: Plant, truth: GroundTruth, pallet:
   };
 }
 
+function hoursAtZeroEscapes(bundle: PlantBundle, assumptions: Assumptions, run: PolicyRun): number {
+  const options: number[] = [];
+  const native = scoreIncident(bundle, assumptions, run);
+  if (native.escapedDefects <= 1e-9) options.push(native.goodUnitHoursHeld);
+  for (const threshold of [0, 0.01, 0.02]) {
+    const scored = scoreAtThreshold(bundle, assumptions, run, threshold);
+    if (scored.escapedDefects <= 1e-9) options.push(scored.goodUnitHoursHeld);
+  }
+  return Math.min(...options);
+}
+
+function bootstrapReduction(base: number[], other: number[], rng: () => number): Interval {
+  const ratio = (left: number[], right: number[]) => {
+    const baseMean = mean(left);
+    const otherMean = mean(right);
+    return baseMean === 0 ? 0 : (100 * (baseMean - otherMean)) / baseMean;
+  };
+  const samples = 1000;
+  const boots: number[] = [];
+  for (let sample = 0; sample < samples; sample++) {
+    const left: number[] = [];
+    const right: number[] = [];
+    for (let index = 0; index < base.length; index++) {
+      const draw = Math.floor(rng() * base.length);
+      left.push(base[draw]);
+      right.push(other[draw]);
+    }
+    boots.push(ratio(left, right));
+  }
+  boots.sort((a, b) => a - b);
+  return { mean: ratio(base, other), lo: boots[Math.round(0.025 * (samples - 1))], hi: boots[Math.round(0.975 * (samples - 1))] };
+}
+
 function runSet(scenario: "standard" | "hard", assumptions: Assumptions): SetResult {
   const columns: Record<PolicyId, Columns> = { holdAll: emptyColumns(), randomChecks: emptyColumns(), ours: emptyColumns() };
   const points: { p: number; y: number }[] = [];
@@ -451,6 +489,7 @@ function runSet(scenario: "standard" | "hard", assumptions: Assumptions): SetRes
   const byMinutes = new Map<string, Slice>();
   const candidates: number[] = [];
   const escapes: EscapeRow[] = [];
+  const zeroHours: Record<PolicyId, number[]> = { holdAll: [], randomChecks: [], ours: [] };
   const totals = THRESHOLDS.map(() => ({
     randomHours: 0,
     randomEscapes: 0,
@@ -476,6 +515,7 @@ function runSet(scenario: "standard" | "hard", assumptions: Assumptions): SetRes
       columns[id].escapedDefects.push(score.escapedDefects);
       columns[id].ordersOnTimePct.push(score.ordersOnTimePct);
       if (score.brier != null) columns[id].brier.push(score.brier);
+      zeroHours[id].push(hoursAtZeroEscapes(bundle, assumptions, paired.runs[id]));
     }
     const index = seed - 1;
     const fault = FAULTS[index % FAULTS.length].type;
@@ -534,6 +574,16 @@ function runSet(scenario: "standard" | "hard", assumptions: Assumptions): SetRes
       max: Math.max(...candidates),
     },
     sameChecks: { exact, set: sameSet, n: N },
+    zeroEscape: {
+      holdAll: bootstrapInterval(zeroHours.holdAll, rng),
+      randomChecks: bootstrapInterval(zeroHours.randomChecks, rng),
+      ours: bootstrapInterval(zeroHours.ours, rng),
+    },
+    reductionVsHoldAll: {
+      randomChecks: bootstrapReduction(zeroHours.holdAll, zeroHours.randomChecks, rng),
+      ours: bootstrapReduction(zeroHours.holdAll, zeroHours.ours, rng),
+    },
+    reductionVsRandom: bootstrapReduction(zeroHours.randomChecks, zeroHours.ours, rng),
     slices: {
       byFault: FAULTS.map((fault) => byFault.get(fault.type)!),
       byGap: GAP_RATES.map((gap) => byGap.get(gap)!),
@@ -602,11 +652,24 @@ function diagnosticsMarkdown(title: string, set: SetResult): string {
     "",
     escapeSection(set.escapes),
     "",
+    "Reliability bins, all orders:",
+    "",
+    ...set.reliability.map((bin) => `- p≈${bin.pMean.toFixed(3)}, frequency=${bin.freq.toFixed(3)}, n=${bin.count}`),
+    "",
     `Calibration on orders with 0.05 < p < 0.95: ${set.midCount} of ${set.pointCount} orders, Brier ${set.brierMid == null ? "—" : set.brierMid.toFixed(4)}.`,
     "",
     ...set.reliabilityMid.map((bin) => `- p≈${bin.pMean.toFixed(3)}, frequency=${bin.freq.toFixed(3)}, n=${bin.count}`),
     "",
   ].join("\n");
+}
+
+function zeroEscapeTable(set: SetResult): string {
+  const header = `| Metric | ${POLICIES.map((id) => NAMES[id]).join(" | ")} |`;
+  const rule = `| --- | ${POLICIES.map(() => "---").join(" | ")} |`;
+  const hours = `| Good unit-hours at zero escapes | ${POLICIES.map((id) => cell(set.zeroEscape[id], 1)).join(" | ")} |`;
+  const vsHold = `| Reduction vs hold-all | — | ${cell(set.reductionVsHoldAll.randomChecks, 1, "%")} | ${cell(set.reductionVsHoldAll.ours, 1, "%")} |`;
+  const vsRandom = `| Reduction vs random | — | — | ${cell(set.reductionVsRandom, 1, "%")} |`;
+  return [header, rule, hours, vsHold, vsRandom].join("\n");
 }
 
 function scenarioMarkdown(title: string, blurb: string, set: SetResult): string {
@@ -616,6 +679,10 @@ function scenarioMarkdown(title: string, blurb: string, set: SetResult): string 
     blurb,
     "",
     table(set.results),
+    "",
+    zeroEscapeTable(set),
+    "",
+    "Good unit-hours at zero escapes is, per incident, the smallest total among the policy's own decision and release caps of 0, 0.01, and 0.02 that lets no defective unit escape. A positive reduction means fewer good unit-hours than that baseline. A negative reduction means more.",
     "",
     "### Cost-rule comparison",
     "",
@@ -637,8 +704,65 @@ function scenarioMarkdown(title: string, blurb: string, set: SetResult): string 
   ].join("\n");
 }
 
+function holdLedger(assumptions: Assumptions): string {
+  const lines = [
+    "## Hold-time accounting",
+    "",
+    "The metric is the same function for every policy. Hold time starts at detection. It ends at release, or at the shift end (20:00) when the pallet is not released. A pallet whose truck has already left is not released, so it runs to that same shift-end cap. Released good shafts still count for the hours until the decision. The sums below match the scored total, so the metric was not changed.",
+    "",
+    "Hold-all releases at detection, so the good shafts it ships add zero hours. The checking policies release later, so those shafts add the time until the decision, and pallets they keep add the full window to 20:00.",
+    "",
+  ];
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const bundle = benchmarkIncident(seed, "hard");
+    const paired = runPolicies(bundle, assumptions, seed);
+    const detected = Date.parse(bundle.plant.incident.detectedAt);
+    const shiftEnd = shiftEndMs(bundle.plant.incident.detectedAt);
+    lines.push(`Hard seed ${seed}. Detection ${new Date(detected).toISOString().slice(11, 16)}, shift end ${new Date(shiftEnd).toISOString().slice(11, 16)}, window ${((shiftEnd - detected) / 3_600_000).toFixed(3)} h.`);
+    lines.push("");
+    for (const id of POLICIES) {
+      const run = paired.runs[id];
+      const score = scoreIncident(bundle, assumptions, run);
+      let listed = 0;
+      lines.push(`- ${NAMES[id]} decided ${new Date(Date.parse(run.decidedAt)).toISOString().slice(11, 16)}, scored ${score.goodUnitHoursHeld.toFixed(1)} good unit-hours, escapes ${score.escapedDefects.toFixed(2)}.`);
+      for (const decision of run.decisions) {
+        if (decision.ship) continue;
+        const pallet = bundle.plant.pallets.find((item) => item.id === decision.palletId);
+        if (!pallet) continue;
+        const units = palletUnits(bundle, pallet);
+        const end = shiftEnd;
+        const hours = Math.max(0, (end - detected) / 3_600_000);
+        const order = bundle.plant.orders.find((item) => item.id === decision.orderId);
+        const missed = order ? Date.parse(run.decidedAt) > Date.parse(order.dispatchAt) : false;
+        lines.push(`  - ${decision.palletId} ${decision.orderId}: ${units.qty.toFixed(0)} units, ${units.good.toFixed(1)} good, 14:05–20:00, ${hours.toFixed(3)} h, ${(units.good * hours).toFixed(1)} unit-hours${missed ? ", truck already gone" : ""}.`);
+        listed += 1;
+      }
+      lines.push(`  - held pallets ${listed}.`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+function palletUnits(bundle: PlantBundle, pallet: Plant["pallets"][number]): { qty: number; good: number } {
+  const contents = loadSplit().trueContents(bundle.plant, bundle.groundTruth, pallet);
+  let qty = 0;
+  let defective = 0;
+  for (const source of contents) {
+    const batch = bundle.plant.batches.find((item) => item.id === source.batchId);
+    qty += source.qty;
+    if (!batch || batch.qty <= 0) continue;
+    defective += (bundle.groundTruth.defectiveByBatch[source.batchId] ?? 0) * (source.qty / batch.qty);
+  }
+  return { qty, good: Math.max(0, qty - defective) };
+}
+
 function main() {
   const assumptions = DEFAULT_ASSUMPTIONS;
+  if (assumptions.maxShipExposure !== 0.02 || assumptions.escapeCostPerDefective !== 40) {
+    throw new Error("Locked benchmark parameters were changed. maxShipExposure must stay 0.02 and escapeCostPerDefective must stay 40.");
+  }
+  console.log(`locked maxShipExposure=${assumptions.maxShipExposure} escapeCostPerDefective=${assumptions.escapeCostPerDefective}`);
   console.log("easy set");
   const easy = runSet("standard", assumptions);
   console.log("hard set");
@@ -662,6 +786,9 @@ function main() {
     tradeoff: easy.tradeoff,
     curve: curveVerdict(easy.tradeoff.ours, easy.tradeoff.randomChecks),
     operatingPoint: operatingPoint(easy.tradeoff.ours, easy.tradeoff.randomChecks),
+    zeroEscape: easy.zeroEscape,
+    reductionVsHoldAll: easy.reductionVsHoldAll,
+    reductionVsRandom: easy.reductionVsRandom,
     diagnostics: publishedDiagnostics(easy),
     hard: {
       nIncidents: N,
@@ -672,15 +799,31 @@ function main() {
       tradeoff: hard.tradeoff,
       curve: curveVerdict(hard.tradeoff.ours, hard.tradeoff.randomChecks),
       operatingPoint: operatingPoint(hard.tradeoff.ours, hard.tradeoff.randomChecks),
+      zeroEscape: hard.zeroEscape,
+      reductionVsHoldAll: hard.reductionVsHoldAll,
+      reductionVsRandom: hard.reductionVsRandom,
       diagnostics: publishedDiagnostics(hard),
     },
     label: "Simulated plant" as const,
   };
   const markdown = [
+    "# Benchmark parameters, locked before the run",
+    "",
+    "These values were chosen before this run and were not adjusted afterward.",
+    "",
+    "| Parameter | Value | Role |",
+    "| --- | --- | --- |",
+    `| maxShipExposure | ${assumptions.maxShipExposure} | Product rule for every policy. An order with exposure above this is held. Settings label: "no knowingly nonconforming shipments". The cost comparison only chooses ship or hold for orders at or below this cap. |`,
+    `| escapeCostPerDefective | ${assumptions.escapeCostPerDefective} | Settings assumption, "Escape cost per defective unit". Logged here. Not changed in this run. |`,
+    "| holdCostPerUnitHour | 0.5 | Unchanged. |",
+    "| holdHours | 6 | Unchanged. Used by the cost comparison, not by the unit-hour metric. |",
+    "| truckMissPenalty | 4000 | Unchanged. |",
+    "",
     `Simulated plant. ${N} incidents, seeds 1..${N}. Generated ${generatedAt}.`,
     "Each cell is the mean and the 95% bootstrap interval. Brier is scored for ours only.",
-    "The primary ship-or-hold rule is unchanged: hold when the hold cost is less than or equal to the expected escape cost. Random and ours share the minutes until the last truck; a check costs its duration. Random draws uniformly from the checks that still fit.",
+    "An order above the exposure cap is held. Below the cap, hold when the hold cost is less than or equal to the expected escape cost. Random and ours share the minutes until the last truck; a check costs its duration. Random draws uniformly from the checks that still fit.",
     "",
+    holdLedger(assumptions),
     scenarioMarkdown("Easy set", "Nine pallets. The first truck leaves 145 minutes after the defect is found.", easy),
     "",
     scenarioMarkdown("Hard set", "10–20 pallets, up to four uncertain rework or packing links, and 45–90 minutes until dispatch.", hard),

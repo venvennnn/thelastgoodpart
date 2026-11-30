@@ -42,8 +42,9 @@ export function expectedLoss(posterior: Posterior, assumptions: Assumptions): Lo
   const perOrder = posterior.orders.map((order) => {
     const ship = shipCost(order.expectedDefectives, assumptions);
     const hold = holdCost(order.qty, assumptions);
-    const choice: "ship" | "hold" = hold <= ship ? "hold" : "ship";
-    return { orderId: order.orderId, choice, loss: Math.min(ship, hold), ship, hold };
+    const aboveCap = order.p > assumptions.maxShipExposure;
+    const choice: "ship" | "hold" = aboveCap || hold <= ship ? "hold" : "ship";
+    return { orderId: order.orderId, choice, loss: aboveCap ? hold : Math.min(ship, hold), ship, hold };
   });
   return { total: perOrder.reduce((s, o) => s + o.loss, 0), perOrder };
 }

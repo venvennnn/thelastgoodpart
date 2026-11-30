@@ -13,7 +13,7 @@ describe("benchmark policies", () => {
 
   it("holdAll never runs checks", () => {
     const bundle = benchmarkIncident(1);
-    const run = holdAll(bundle.plant);
+    const run = holdAll(bundle.plant, DEFAULT_ASSUMPTIONS);
     expect(run.checks).toEqual([]);
     expect(run.policy).toBe("holdAll");
   });

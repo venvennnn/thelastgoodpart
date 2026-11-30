@@ -9,6 +9,7 @@ import type { Assumptions, ExposureStatus } from "./types";
 export const DEFAULT_ASSUMPTIONS: Assumptions = {
   holdCostPerUnitHour: 0.5,
   escapeCostPerDefective: 40,
+  maxShipExposure: 0.02,
   truckMissPenalty: 4000,
   holdHours: 6,
   thresholdHold: 0.5,
@@ -37,6 +38,7 @@ const num = z.number().finite();
 export const assumptionsSchema = z.object({
   holdCostPerUnitHour: num.nonnegative(),
   escapeCostPerDefective: num.nonnegative(),
+  maxShipExposure: num.gte(0).lte(1),
   truckMissPenalty: num.nonnegative(),
   holdHours: num.positive(),
   thresholdHold: num.gt(0).lte(1),

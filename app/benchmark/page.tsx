@@ -110,6 +110,19 @@ function Report({ report, title, results }: { report: BenchmarkFile; title: stri
           <Bars key={row.label} title={row.label} rows={ORDER.map((id) => ({ id, interval: row.chart(results[id]) }))} />
         ))}
       </div>
+      {report.zeroEscape && title === "Easy set" && (
+        <p className="m-0 text-[14px]">
+          Good unit-hours at zero escapes: hold all {report.zeroEscape.holdAll.mean.toFixed(1)}, random {report.zeroEscape.randomChecks.mean.toFixed(1)}, ours {report.zeroEscape.ours.mean.toFixed(1)}.
+          {report.reductionVsHoldAll && report.reductionVsRandom && ` Ours versus hold-all ${report.reductionVsHoldAll.ours.mean.toFixed(1)}%, versus random ${report.reductionVsRandom.mean.toFixed(1)}%.`}
+        </p>
+      )}
+      {report.hard?.zeroEscape && title === "Hard set" && (
+        <p className="m-0 text-[14px]">
+          Good unit-hours at zero escapes: hold all {report.hard.zeroEscape.holdAll.mean.toFixed(1)}, random {report.hard.zeroEscape.randomChecks.mean.toFixed(1)}, ours {report.hard.zeroEscape.ours.mean.toFixed(1)}.
+          {report.hard.reductionVsHoldAll && report.hard.reductionVsRandom && ` Ours versus hold-all ${report.hard.reductionVsHoldAll.ours.mean.toFixed(1)}%, versus random ${report.hard.reductionVsRandom.mean.toFixed(1)}%.`}
+        </p>
+      )}
+      {title === "Hard set" && report.hard?.reliability && <ReliabilityDiagram bins={report.hard.reliability} brier={report.hard.brierMid ?? results.ours.brier?.mean} />}
       {title === "Easy set" && <ReliabilityDiagram bins={report.reliability} brier={results.ours.brier?.mean} />}
       {title === "Easy set" && report.reliabilityMid && (
         <>

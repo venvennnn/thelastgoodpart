@@ -99,12 +99,19 @@ export interface BenchmarkFile {
     tradeoff: { randomChecks: TradeoffPoint[]; ours: TradeoffPoint[] };
     curve?: string;
     operatingPoint?: string;
+    zeroEscape?: Record<PolicyId, Interval>;
+    reductionVsHoldAll?: { randomChecks: Interval; ours: Interval };
+    reductionVsRandom?: Interval;
     brierMid?: number | null;
+    reliability?: ReliabilityBin[];
     reliabilityMid?: ReliabilityBin[];
   };
   tradeoff?: { randomChecks: TradeoffPoint[]; ours: TradeoffPoint[] };
   curve?: string;
   operatingPoint?: string;
+  zeroEscape?: Record<PolicyId, Interval>;
+  reductionVsHoldAll?: { randomChecks: Interval; ours: Interval };
+  reductionVsRandom?: Interval;
   label: "Simulated plant";
 }
 
@@ -312,7 +319,7 @@ export function runPolicies(bundle: PlantBundle, assumptions: Assumptions, seed:
     makeReveal(bundle.plant, bundle.groundTruth, assumptions, mulberry32(seed + 200_003)),
     mulberry32(seed + 300_003),
   );
-  const holdRun = holdAll(bundle.plant);
+  const holdRun = holdAll(bundle.plant, assumptions);
   const runs = { holdAll: holdRun, randomChecks: randomRun, ours: oursRun };
   const scores = {
     holdAll: scoreIncident(bundle, assumptions, holdRun),
@@ -330,7 +337,7 @@ export function evaluateIncident(bundle: PlantBundle, assumptions: Assumptions, 
   const oursRun = ours(bundle.plant, assumptions, makeReveal(bundle.plant, bundle.groundTruth, assumptions, rng));
   const randomRun = randomChecks(bundle.plant, assumptions, makeReveal(bundle.plant, bundle.groundTruth, assumptions, rng), rng);
   const named = {
-    holdAll: scoreIncident(bundle, assumptions, holdAll(bundle.plant)),
+    holdAll: scoreIncident(bundle, assumptions, holdAll(bundle.plant, assumptions)),
     random: scoreIncident(bundle, assumptions, randomRun),
     ours: scoreIncident(bundle, assumptions, oursRun),
   };
