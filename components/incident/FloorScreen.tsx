@@ -163,6 +163,8 @@ export function FloorScreen({ id }: { id: string }) {
         <div className="min-w-0 flex-[999_1_760px]">
           <FloorStage
             orders={orders}
+            plant={data.plant}
+            countdown={formatDuration(Math.max(0, remaining))}
             focusId={focusId}
             onSelect={(next) => {
               setSelected(next);

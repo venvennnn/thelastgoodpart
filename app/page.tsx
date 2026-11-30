@@ -36,7 +36,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <Hero orders={orders} nextAction={next ? `${next.title}` : "Rank the next action"} />
+      <Hero orders={orders} plant={plant} nextAction={next ? `${next.title}` : "Rank the next action"} />
 
       <section className="border-y border-linen bg-panel">
         <div className="mx-auto flex max-w-page flex-col gap-8 px-6 py-16 sm:px-8">
