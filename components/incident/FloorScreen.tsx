@@ -360,10 +360,13 @@ export function FloorScreen({ id }: { id: string }) {
 
 function visibleActions(actions: RankedAction[]): RankedAction[] {
   const top = actions.slice(0, 3);
+  const seen = new Set(top.map((action) => action.id));
+  const extra: RankedAction[] = [];
   const ask = actions.find((action) => action.type === "ask" && action.voiPerMin > 0);
   const test = actions.find((action) => action.type === "test");
-  const seen = new Set(top.map((action) => action.id));
-  return [...top, ...[ask, test].filter((action): action is RankedAction => Boolean(action) && !seen.has(action.id))];
+  if (ask && !seen.has(ask.id)) extra.push(ask);
+  if (test && !seen.has(test.id)) extra.push(test);
+  return [...top, ...extra];
 }
 
 function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
