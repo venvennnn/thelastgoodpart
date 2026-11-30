@@ -62,7 +62,7 @@ export function MeshScreen() {
           <div className="sm:col-span-2"><dt className="text-muted">Signature</dt><dd className="m-0 break-all">{packet.signature}</dd></div>
         </dl>
         <p className={`m-0 mt-3 text-[14px] font-semibold ${packet.verified ? "text-[#1E6B3E]" : "text-hold-text"}`}>
-          {packet.verified ? "Verified" : "Verification failed"}
+          {packet.verified ? "Signature verified" : "Verification failed"}
         </p>
       </section>
 

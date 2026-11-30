@@ -32,7 +32,7 @@ export function FloorStage({
 }) {
   const ref = useRef<FloorCanvasHandle>(null);
   const [CanvasImpl, setCanvasImpl] = useState<typeof import("./FloorCanvas").FloorCanvas | null>(null);
-  const [mode, setMode] = useState<"svg" | "webgl">("svg");
+  const [mode, setMode] = useState<"pending" | "svg" | "webgl">("pending");
   const signature = orders.map((order) => `${order.id}:${order.status}:${order.p.toFixed(4)}`).join("|");
   const map = useMemo(() => (plant ? buildFloorMap(plant, orders) : null), [plant, signature]);
 
@@ -60,6 +60,7 @@ export function FloorStage({
 
   return (
     <div
+      data-floor-mode={mode}
       className="relative min-h-[320px] overflow-hidden rounded-panel border border-line bg-white p-3.5 outline-none"
       tabIndex={0}
       onKeyDown={(event) => {
@@ -76,9 +77,16 @@ export function FloorStage({
       <div className="relative h-[420px] sm:h-[520px]">
         {show3d ? (
           <CanvasImpl ref={ref} map={map} countdown={countdown} focusId={focusId} onSelect={onSelect} attract={attract} />
-        ) : (
+        ) : mode === "svg" ? (
           <FloorSvg orders={orders} focusId={focusId} onSelect={onSelect} attract={attract} />
+        ) : (
+          <div className="flex h-full items-center justify-center text-[13px] text-muted">Loading the floor.</div>
         )}
+        {map?.stations.filter((station) => station.kind === "pallet").map((station) => (
+          <button key={station.id} type="button" data-select-pallet={station.id} className="sr-only" onClick={() => onSelect?.(station.id)}>
+            Select pallet {station.id}
+          </button>
+        ))}
         {show3d && (
           <button
             type="button"

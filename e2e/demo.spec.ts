@@ -52,7 +52,7 @@ test("v3 pages render from the live incident", async ({ page }, testInfo) => {
   await page.goto("/mission/demo/root-cause");
   await expect(page.getByRole("heading", { name: /fastest way to be sure/ })).toBeVisible();
   await page.goto("/mesh");
-  await expect(page.getByText("Verified")).toBeVisible();
+  await expect(page.getByText("Signature verified")).toBeVisible();
 });
 
 test("lineage, records, closure, and settings render", async ({ page }, testInfo) => {

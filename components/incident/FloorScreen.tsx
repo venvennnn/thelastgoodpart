@@ -361,8 +361,9 @@ export function FloorScreen({ id }: { id: string }) {
 function visibleActions(actions: RankedAction[]): RankedAction[] {
   const top = actions.slice(0, 3);
   const ask = actions.find((action) => action.type === "ask" && action.voiPerMin > 0);
-  if (ask && !top.some((action) => action.id === ask.id)) return [...top, ask];
-  return top;
+  const test = actions.find((action) => action.type === "test");
+  const seen = new Set(top.map((action) => action.id));
+  return [...top, ...[ask, test].filter((action): action is RankedAction => Boolean(action) && !seen.has(action.id))];
 }
 
 function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
